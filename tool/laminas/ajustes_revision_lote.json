@@ -1,4 +1,11 @@
 {
+  "A10": {
+    "revision": 4,
+    "area_cierre": 20,
+    "trazos": [
+      "cierres locales reforzados para separar las hojas del helecho r090"
+    ]
+  },
   "E01": {
     "reflejos": [
       [

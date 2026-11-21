@@ -1391,11 +1391,12 @@
         "es": "Las hojas nuevas de los helechos nacen enrolladas.",
         "en": "New fern leaves start out curled up."
       },
-      "template": "pages/a10-helechos-v3.json",
+      "template": "pages/a10-helechos-v4.json",
       "thumbnail": "thumbs/a10-helechos.png",
       "previousTemplates": {
         "1": "pages/a10-helechos-v1.json",
-        "2": "pages/a10-helechos-v2.json"
+        "2": "pages/a10-helechos-v2.json",
+        "3": "pages/a10-helechos-v3.json"
       }
     },
     {

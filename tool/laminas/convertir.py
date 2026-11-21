@@ -79,7 +79,7 @@ def pagina_de(art_id, tema_id):
     if validacion.exists():
         anterior = json.loads(validacion.read_text(encoding='utf-8'))
         if anterior.get('modelo_regiones') == MODELO_REGIONES:
-            revision = int(anterior['revision'])
+            revision = max(revision, int(anterior['revision']))
         else:
             revision = max(revision, int(anterior['revision']) + 1)
     return pagina, revision
@@ -214,7 +214,8 @@ def procesar(art_id, tema_id, fuente, original):
 
     # 3. Contornos abiertos.
     area_min = nivel['area'] * ancho * alto
-    tinta, cortes = cerrar_contornos(tinta, max(area_min, 250))
+    area_cierre = int(ajustes.get('area_cierre', max(area_min, 250)))
+    tinta, cortes = cerrar_contornos(tinta, area_cierre)
     if cortes:
         cambios.append(f'{cortes} contornos abiertos cerrados con tinta')
 

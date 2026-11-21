@@ -516,6 +516,42 @@ void main() {
     },
   );
 
+  test('A10 separa las hojas contiguas reproducidas en Android', () async {
+    final anterior = PageTemplate.fromJson(
+      jsonDecode(
+        File('assets/chapters/bosque-nuboso/pages/a10-helechos-v3.json')
+            .readAsStringSync(),
+      ) as Map<String, dynamic>,
+    );
+    final medidas = jsonDecode(
+      File('tool/laminas/validacion/A10.json').readAsStringSync(),
+    ) as Map<String, dynamic>;
+    final corregida = PageTemplate.fromJson(
+      jsonDecode(File(medidas['plantilla'] as String).readAsStringSync())
+          as Map<String, dynamic>,
+    );
+    const hojaTocada = Offset(365, 626);
+    const hojaVecina = Offset(397, 626);
+
+    expect(anterior.regionAt(hojaTocada), 'r090');
+    expect(anterior.regionAt(hojaVecina), 'r090');
+    expect(corregida.revision, 4);
+    expect(corregida.regionAt(hojaTocada), 'r290');
+    expect(corregida.regionAt(hojaVecina), 'r884');
+
+    final controller = EditorController(template: corregida);
+    controller.color = 0xE53935;
+    expect(controller.fillAt(hojaTocada), true);
+    expect(controller.document.fills.keys, contains('r290'));
+    expect(controller.document.fills.keys, isNot(contains('r884')));
+    controller.color = 0xFB8C00;
+    expect(controller.fillAt(hojaVecina), true);
+    expect(controller.document.fills['r290'], 0xE53935);
+    expect(controller.document.fills['r884'], 0xFB8C00);
+    expect(controller.undo(), true);
+    expect(controller.redo(), true);
+  });
+
   test('la caché raster conserva visualmente A10 y A13', () async {
     final repository = diskCatalog();
     final catalog = await repository.load();

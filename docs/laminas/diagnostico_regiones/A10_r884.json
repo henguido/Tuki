@@ -1,0 +1,18 @@
+{
+  "art_id": "A10",
+  "template": "assets/chapters/bosque-nuboso/pages/a10-helechos-v4.json",
+  "revision": 4,
+  "region_model": "visible-paper-v2",
+  "touch": [
+    397,
+    626
+  ],
+  "selected_region": "r884",
+  "visible_pixels_affected": 313,
+  "connected_components_affected": 1,
+  "component_areas": [
+    313
+  ],
+  "highlight": "A10_r884_seleccion.png",
+  "region_map": "A10_ids.jpg"
+}
