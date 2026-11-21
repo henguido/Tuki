@@ -937,6 +937,85 @@ void main() {
     expect(row(h, 'rana-en-la-hoja')!.document.fills, {'cuerpo': leafGreen});
   });
 
+  for (final scenario in <(String, Size)>[
+    ('teléfono pequeño vertical', const Size(320, 568)),
+    ('teléfono pequeño horizontal', const Size(568, 320)),
+    ('teléfono grande vertical', const Size(430, 932)),
+    ('teléfono grande horizontal', const Size(932, 430)),
+    ('tableta 8 vertical', const Size(800, 1280)),
+    ('tableta 8 horizontal', const Size(1280, 800)),
+    ('tableta 11 vertical', const Size(1200, 1920)),
+    ('tableta 11 horizontal', const Size(1920, 1200)),
+  ]) {
+    testWidgets('pantalla completa responsive: ${scenario.$1}', (tester) async {
+      final h = await TestHarness.create();
+      await pumpApp(tester, h);
+      await openFrogFromHome(tester);
+      await tester.tap(find.byKey(const ValueKey('editor-fullscreen')));
+      await tester.pumpAndSettle();
+      tester.view.physicalSize = scenario.$2;
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull);
+      final panel = tester.getRect(
+        find.byKey(const ValueKey('fullscreen-tool-panel')),
+      );
+      final canvasArea = tester.getRect(
+        find.byKey(const ValueKey('fullscreen-canvas-area')),
+      );
+      final sidePanel =
+          scenario.$2.width >= 600 || scenario.$2.width > scenario.$2.height;
+      if (sidePanel) {
+        expect(canvasArea.right, lessThanOrEqualTo(panel.left));
+        expect(canvasArea.width, greaterThan(300));
+      } else {
+        expect(panel.bottom, lessThanOrEqualTo(scenario.$2.height));
+        expect(canvasArea.width, scenario.$2.width);
+      }
+
+      await tester.tap(find.byKey(const ValueKey('editor-toggle-tools')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('fullscreen-tool-panel')), findsNothing);
+      expect(
+        tester.getSize(find.byKey(const ValueKey('fullscreen-canvas-area'))),
+        scenario.$2,
+      );
+      expect(tester.takeException(), isNull);
+    });
+  }
+
+  testWidgets('pantalla completa admite texto al 200 %', (tester) async {
+    final h = await TestHarness.create();
+    await pumpApp(tester, h);
+    await openFrogFromHome(tester);
+    await tester.tap(find.byKey(const ValueKey('editor-fullscreen')));
+    await tester.pumpAndSettle();
+    tester.view.physicalSize = const Size(320, 568);
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('fullscreen-tool-panel')), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey('editor-exit-fullscreen')),
+      findsOneWidget,
+    );
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('editor normal cabe en teléfono horizontal pequeño', (
+    tester,
+  ) async {
+    final h = await TestHarness.create();
+    await pumpApp(tester, h);
+    await openFrogFromHome(tester);
+    tester.view.physicalSize = const Size(568, 320);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('editor-reset-drawing')), findsOneWidget);
+    expect(find.byKey(const ValueKey('editor-fullscreen')), findsOneWidget);
+    expect(find.byKey(const ValueKey('editor-undo')), findsOneWidget);
+    expect(find.byKey(const ValueKey('editor-redo')), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('A09: exportar desde el área de adultos y cancelar después', (
     tester,
   ) async {

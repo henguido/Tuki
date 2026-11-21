@@ -60,7 +60,7 @@ class _EditorToolPanelState extends State<EditorToolPanel> {
           maintainSize: true,
           maintainAnimation: true,
           maintainState: true,
-          child: _SizeSelector(controller: controller),
+          child: _SizeSelector(controller: controller, stacked: vertical),
         );
         // Un color fuera de la paleta corta (obra retomada) la amplía.
         final short =
@@ -98,9 +98,14 @@ class _EditorToolPanelState extends State<EditorToolPanel> {
                   Expanded(
                     child: Text(l.colors, style: tukiText(18, weight: 700)),
                   ),
-                  Text(
-                    paletteName(l, controller.color),
-                    style: tukiText(15, color: TukiColors.turquoise),
+                  Flexible(
+                    child: Text(
+                      paletteName(l, controller.color),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      textAlign: TextAlign.end,
+                      style: tukiText(15, color: TukiColors.turquoise),
+                    ),
                   ),
                 ],
               ),
@@ -267,67 +272,79 @@ class _EraserIcon extends CustomPainter {
 }
 
 class _SizeSelector extends StatelessWidget {
-  const _SizeSelector({required this.controller});
+  const _SizeSelector({required this.controller, this.stacked = false});
 
   final EditorController controller;
+  final bool stacked;
 
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        Flexible(
-          child: Text(
-            l.strokeSize,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: tukiText(16, weight: 600),
-          ),
-        ),
-        const SizedBox(width: 8),
-        for (final (size, name, dot) in [
-          (StrokeSize.small, l.sizeSmall, 8.0),
-          (StrokeSize.medium, l.sizeMedium, 16.0),
-          (StrokeSize.large, l.sizeLarge, 26.0),
-        ])
-          Semantics(
-            button: true,
-            selected: controller.strokeSize == size,
-            label: '${l.strokeSize}: $name',
-            excludeSemantics: true,
-            child: InkResponse(
-              key: ValueKey('size-${size.name}'),
-              onTap: () => controller.strokeSize = size,
-              radius: 28,
-              child: Container(
-                width: 48,
-                height: 48,
-                margin: const EdgeInsets.symmetric(horizontal: 2),
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
+    final controls = <Widget>[
+      for (final (size, name, dot) in [
+        (StrokeSize.small, l.sizeSmall, 8.0),
+        (StrokeSize.medium, l.sizeMedium, 16.0),
+        (StrokeSize.large, l.sizeLarge, 26.0),
+      ])
+        Semantics(
+          button: true,
+          selected: controller.strokeSize == size,
+          label: '${l.strokeSize}: $name',
+          excludeSemantics: true,
+          child: InkResponse(
+            key: ValueKey('size-${size.name}'),
+            onTap: () => controller.strokeSize = size,
+            radius: 28,
+            child: Container(
+              width: 48,
+              height: 48,
+              margin: const EdgeInsets.symmetric(horizontal: 2),
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: controller.strokeSize == size
+                    ? TukiColors.selectedTint
+                    : Colors.transparent,
+                border: Border.all(
                   color: controller.strokeSize == size
-                      ? TukiColors.selectedTint
-                      : Colors.transparent,
-                  border: Border.all(
-                    color: controller.strokeSize == size
-                        ? TukiColors.turquoise
-                        : TukiColors.divider,
-                    width: controller.strokeSize == size ? 3 : 1,
-                  ),
+                      ? TukiColors.turquoise
+                      : TukiColors.divider,
+                  width: controller.strokeSize == size ? 3 : 1,
                 ),
-                alignment: Alignment.center,
-                child: Container(
-                  width: dot,
-                  height: dot,
-                  decoration: const BoxDecoration(
-                    color: TukiColors.ink,
-                    shape: BoxShape.circle,
-                  ),
+              ),
+              alignment: Alignment.center,
+              child: Container(
+                width: dot,
+                height: dot,
+                decoration: const BoxDecoration(
+                  color: TukiColors.ink,
+                  shape: BoxShape.circle,
                 ),
               ),
             ),
           ),
+        ),
+    ];
+    final label = Text(
+      l.strokeSize,
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: tukiText(16, weight: 600),
+    );
+    if (stacked) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          label,
+          Row(mainAxisAlignment: MainAxisAlignment.center, children: controls),
+        ],
+      );
+    }
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        Flexible(child: label),
+        const SizedBox(width: 8),
+        ...controls,
       ],
     );
   }

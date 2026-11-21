@@ -179,6 +179,7 @@ class _EditorScreenState extends State<EditorScreen> {
     await SystemChrome.setEnabledSystemUIMode(
       value ? SystemUiMode.immersiveSticky : SystemUiMode.edgeToEdge,
     );
+    if (mounted) setState(() {});
   }
 
   Future<void> _confirmReset() async {
@@ -343,97 +344,109 @@ class _EditorScreenState extends State<EditorScreen> {
           if (!didPop) _setFullscreen(false);
         },
         child: Scaffold(
-          body: SafeArea(
-            child: LayoutBuilder(
-              builder: (context, constraints) {
-                final wide = constraints.maxWidth > constraints.maxHeight;
-                return Stack(
-                  children: [
-                    Positioned.fill(child: canvas),
-                    Positioned(
-                      left: 8,
-                      top: 8,
-                      right: 8,
-                      child: Row(
-                        children: [
-                          TukiRoundButton(
-                            key: const ValueKey('editor-exit-fullscreen'),
-                            icon: Icons.fullscreen_exit_rounded,
-                            label: l.exitFullscreen,
-                            onPressed: () => _setFullscreen(false),
-                          ),
-                          const SizedBox(width: 8),
-                          undoButton,
-                          const SizedBox(width: 8),
-                          redoButton,
-                          const Spacer(),
-                          TukiRoundButton(
-                            key: const ValueKey('editor-toggle-tools'),
-                            icon: _toolsVisible
-                                ? Icons.visibility_off_rounded
-                                : Icons.palette_rounded,
-                            label: _toolsVisible ? l.hideTools : l.showTools,
-                            onPressed: () =>
-                                setState(() => _toolsVisible = !_toolsVisible),
-                          ),
-                        ],
-                      ),
+          // En modo inmersivo las barras ya están ocultas. SafeArea conserva
+          // durante un cuadro los insets anteriores en algunos Samsung y deja
+          // franjas negras; el lienzo debe cubrir la pantalla completa.
+          body: LayoutBuilder(
+            builder: (context, constraints) {
+              final sidePanel =
+                  constraints.maxWidth >= 600 ||
+                  constraints.maxWidth > constraints.maxHeight;
+              final panelWidth = sidePanel
+                  ? (constraints.maxWidth * 0.3).clamp(220.0, 340.0)
+                  : 0.0;
+              final reservedPanelWidth = _toolsVisible && sidePanel
+                  ? panelWidth + 16
+                  : 0.0;
+              return Stack(
+                children: [
+                  Positioned(
+                    key: const ValueKey('fullscreen-canvas-area'),
+                    left: 0,
+                    top: 0,
+                    bottom: 0,
+                    right: reservedPanelWidth,
+                    child: canvas,
+                  ),
+                  Positioned(
+                    left: 8,
+                    top: 8,
+                    right: 8,
+                    child: Row(
+                      children: [
+                        TukiRoundButton(
+                          key: const ValueKey('editor-exit-fullscreen'),
+                          icon: Icons.fullscreen_exit_rounded,
+                          label: l.exitFullscreen,
+                          onPressed: () => _setFullscreen(false),
+                        ),
+                        const SizedBox(width: 8),
+                        undoButton,
+                        const SizedBox(width: 8),
+                        redoButton,
+                        const Spacer(),
+                        TukiRoundButton(
+                          key: const ValueKey('editor-toggle-tools'),
+                          icon: _toolsVisible
+                              ? Icons.visibility_off_rounded
+                              : Icons.palette_rounded,
+                          label: _toolsVisible ? l.hideTools : l.showTools,
+                          onPressed: () =>
+                              setState(() => _toolsVisible = !_toolsVisible),
+                        ),
+                      ],
                     ),
-                    if (_toolsVisible)
-                      Align(
-                        alignment: wide
-                            ? Alignment.centerRight
-                            : Alignment.bottomCenter,
-                        child: Container(
-                          key: const ValueKey('fullscreen-tool-panel'),
-                          width: wide
-                              ? (constraints.maxWidth * 0.3).clamp(250, 340)
-                              : null,
-                          constraints: BoxConstraints(
-                            maxHeight: wide
-                                ? constraints.maxHeight - 80
-                                : constraints.maxHeight * 0.38,
-                          ),
-                          margin: const EdgeInsets.all(8),
-                          padding: const EdgeInsets.all(10),
-                          decoration: BoxDecoration(
-                            color: TukiColors.surface.withValues(alpha: 0.96),
-                            borderRadius: BorderRadius.circular(20),
-                            border: Border.all(color: TukiColors.divider),
-                          ),
-                          child: SingleChildScrollView(
-                            child: Column(
-                              mainAxisSize: MainAxisSize.min,
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
-                              children: [
-                                EditorToolPanel(
-                                  controller: controller,
-                                  vertical: wide,
-                                  starterPalette: _page.level.starterPalette,
+                  ),
+                  if (_toolsVisible)
+                    Align(
+                      alignment: sidePanel
+                          ? Alignment.centerRight
+                          : Alignment.bottomCenter,
+                      child: Container(
+                        key: const ValueKey('fullscreen-tool-panel'),
+                        width: sidePanel ? panelWidth : null,
+                        constraints: BoxConstraints(
+                          maxHeight: sidePanel
+                              ? constraints.maxHeight - 80
+                              : constraints.maxHeight * 0.38,
+                        ),
+                        margin: const EdgeInsets.all(8),
+                        padding: const EdgeInsets.all(10),
+                        decoration: BoxDecoration(
+                          color: TukiColors.surface.withValues(alpha: 0.96),
+                          borderRadius: BorderRadius.circular(20),
+                          border: Border.all(color: TukiColors.divider),
+                        ),
+                        child: SingleChildScrollView(
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              EditorToolPanel(
+                                controller: controller,
+                                vertical: sidePanel,
+                                starterPalette: _page.level.starterPalette,
+                              ),
+                              const SizedBox(height: 8),
+                              OutlinedButton.icon(
+                                key: const ValueKey('fullscreen-reset-drawing'),
+                                onPressed: controller.document.isEmpty
+                                    ? null
+                                    : _confirmReset,
+                                icon: const Icon(Icons.restart_alt_rounded),
+                                label: Text(l.resetDrawing),
+                                style: OutlinedButton.styleFrom(
+                                  minimumSize: const Size(48, 48),
                                 ),
-                                const SizedBox(height: 8),
-                                OutlinedButton.icon(
-                                  key: const ValueKey(
-                                    'fullscreen-reset-drawing',
-                                  ),
-                                  onPressed: controller.document.isEmpty
-                                      ? null
-                                      : _confirmReset,
-                                  icon: const Icon(Icons.restart_alt_rounded),
-                                  label: Text(l.resetDrawing),
-                                  style: OutlinedButton.styleFrom(
-                                    minimumSize: const Size(48, 48),
-                                  ),
-                                ),
-                              ],
-                            ),
+                              ),
+                            ],
                           ),
                         ),
                       ),
-                  ],
-                );
-              },
-            ),
+                    ),
+                ],
+              );
+            },
           ),
         ),
       );
@@ -454,6 +467,7 @@ class _EditorScreenState extends State<EditorScreen> {
               builder: (context, constraints) {
                 final wide = constraints.maxWidth > constraints.maxHeight;
                 if (wide) {
+                  final compactWide = constraints.maxWidth < 800;
                   return Padding(
                     padding: const EdgeInsets.all(12),
                     child: Row(
@@ -467,18 +481,21 @@ class _EditorScreenState extends State<EditorScreen> {
                                 children: [
                                   backButton,
                                   const SizedBox(width: 12),
-                                  Expanded(
-                                    child: Semantics(
-                                      header: true,
-                                      child: Text(
-                                        title,
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                        style: tukiText(26, weight: 700),
+                                  if (!compactWide)
+                                    Expanded(
+                                      child: Semantics(
+                                        header: true,
+                                        child: Text(
+                                          title,
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: tukiText(26, weight: 700),
+                                        ),
                                       ),
-                                    ),
-                                  ),
-                                  if (funFact != null) ...[
+                                    )
+                                  else
+                                    const Spacer(),
+                                  if (!compactWide && funFact != null) ...[
                                     funFact,
                                     const SizedBox(width: 8),
                                   ],
@@ -499,7 +516,7 @@ class _EditorScreenState extends State<EditorScreen> {
                         const SizedBox(width: 12),
                         SizedBox(
                           width: (constraints.maxWidth * 0.32).clamp(
-                            250.0,
+                            220.0,
                             340.0,
                           ),
                           child: Column(
