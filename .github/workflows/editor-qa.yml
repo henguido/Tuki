@@ -24,7 +24,9 @@ jobs:
           git diff -- lib/features/editor/editor_screen.dart lib/features/editor/editor_tools.dart test/editor_redesign_test.dart
       - name: Analyze entire project
         run: flutter analyze
-      - name: Responsive regression tests and full suite
+      - name: Focused editor regression tests
+        run: flutter test test/editor_redesign_test.dart test/app_flow_test.dart test/levels_test.dart --reporter expanded
+      - name: Full project suite
         run: flutter test --reporter expanded
   apk:
     runs-on: ubuntu-24.04
