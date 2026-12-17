@@ -1,6 +1,8 @@
 # TUKI — Little Adventures | Plan maestro vivo
 Actualizado: 2026-12-17 (Costa Rica) · Responsable de producto: Ema
-Repositorio: henguido/Tuki · Rama de trabajo: qa/editor-responsive-v2-20261217
+Repositorio: henguido/Tuki · Rama de trabajo: qa/inicio-adaptable-20261217
+
+[Seguimiento de Inicio y navegación](INICIO_ADAPTABLE_QA.md) · [Base del editor V2](EDITOR_REDESIGN_QA.md)
 
 ## 0. Objetivo y reglas
 Crear una experiencia infantil bilingüe ES/EN para explorar, colorear y aprender sobre naturaleza costarricense, dirigida a familias locales e internacionales (incluido EE. UU.). Flutter Android/iOS, primero offline, sin cuentas obligatorias ni recopilación innecesaria. El niño elige y colorea; el adulto gestiona preferencias, exportación, enlaces y futuras compras. No copiar interfaces ni activos ajenos; TUKI tendrá identidad propia.
@@ -22,10 +24,10 @@ Este archivo es la fuente de seguimiento vivo: cada tarea conserva su ID, priori
 | QA-03 | P0 | Firma QA estable, paquete único para futuras actualizaciones | Pendiente | Generar clave bajo control de dueño; custodiar respaldo y secreto fuera de Git; configurar CI, comprobar firma y actualizar vN sobre vN-1 manteniendo datos. La V2 temporal no es actualizable |
 | QA-04 | P0 | Compatibilidad y recuperación de instalación | En curso | API 24+ según configuración QA, ARM64/ARM32/x86_64, zipalign y firma; probar al menos Android 13/17 y Samsung; diagnóstico de fallos sin borrar datos |
 | UX-01 | P1 | Auditoría integral de código y recorrido | Iniciada | Sección 4: auditoría inicial por pantalla; completar capturas y prueba humana, severidad e hipótesis separadas |
-| UX-02 | P1 | Sistema visual infantil | Pendiente | Tokens semánticos, componentes reutilizables, texto 200%, contrastes y tamaños táctiles; conservar Fredoka/marca hasta revisión |
-| UX-03 | P1 | Inicio y navegación adaptables | Próxima implementación | Retomar dibujo visible primero si existe, explorar accesible, 2 destinos estables; aprovechar ancho tablet sin estirar tarjetas; sin desbordes ni pérdida de estado al girar; ES/EN |
-| UX-04 | P1 | Portada de capítulo y selección de láminas | Pendiente | Cabecera no tapa ilustración, audio controlable, filtros descubribles, cuadrícula adaptable y virtualizada para 60, estados vacío y error, recordar selección |
-| UX-05 | P1 | Galería y ajustes para adultos | Pendiente | Reabrir dibujo, miniaturas fluidas, manejo de obras incompatibles sin pérdida; acciones sensibles con control adulto; textos accesibles |
+| UX-02 | P1 | Sistema visual infantil | En curso. Medidas compartidas de navegación, listas y tarjetas | Tokens semánticos, componentes reutilizables, texto 200%, contrastes y tamaños táctiles; conservar Fredoka/marca hasta revisión |
+| UX-03 | P1 | Inicio y navegación adaptables | Implementado en QA, pendiente revisión en dispositivos | Retomar dibujo visible primero si existe, explorar accesible, 2 destinos estables; aprovechar ancho tablet sin estirar tarjetas; sin desbordes ni pérdida de estado al girar; ES/EN |
+| UX-04 | P1 | Portada de capítulo y selección de láminas | Implementado en QA, pendiente revisión en dispositivos | Cabecera no tapa ilustración, audio controlable, filtros descubribles, cuadrícula adaptable y virtualizada para 60, estados vacío y error, recordar selección |
+| UX-05 | P1 | Galería y ajustes para adultos | Galería y acciones accesibles implementadas. Revisión de adultos pendiente | Reabrir dibujo, miniaturas fluidas, manejo de obras incompatibles sin pérdida; acciones sensibles con control adulto; textos accesibles |
 | ED-01 | P1 | Refinamiento táctil del editor V2 | Pendiente QA-02 | Dedo/lápiz, zoom, pan, gestos no accidentales, paleta accesible en todas orientaciones; volver/guardar confiables |
 | ED-02 | P2 | Herramientas creativas | Propuesto | Prototipar texturas, patrones/degradados opcionales por edad; cada nueva operación compatible con renderer, undo/redo, exportación y datos previos; medir antes de añadir |
 | CT-01 | P1 | Revisar 60 ilustraciones y curiosidades ES/EN | Pendiente | Matriz por ID, nivel, revisión, precisión de hechos, calidad táctil y licencia; preservar revisiones previas |
@@ -58,7 +60,7 @@ Registrar modelo, versión Android, versión APK, instalación limpia vs actuali
 - [ ] Captura de Inicio, portada, lista, galería, editor normal/pantalla completa en ambas orientaciones.
 - [ ] Registrar bloqueos (cualquier pérdida de obra o instalación fallida = P0); no considerar emulador prueba de tacto.
 
-## 4. Auditoría UX inicial (inspección de código, no visual)
+## 4. Auditoría UX inicial anterior a la rama de Inicio
 Skills: UX/UI Auditor, Design System & Accessibility, Mobile & PWA Design Expert. Contexto: uso infantil recurrente, móvil y tablet, offline; tareas principales elegir lámina, colorear, retomar. Fortaleza: navegación Inicio/Mis dibujos, edad opcional, filtros no restrictivos, guardado por revisión, semántica, componentes compartidos, tarjeta y CTA, lista de láminas perezosa. Mantener estas propiedades.
 | Hallazgo | Evidencia (ruta/clase) | Severidad / esfuerzo | Impacto / cambio / aceptación |
 |---|---|---|---|
@@ -79,14 +81,17 @@ Las severidades son juicio de producto basado en código, no métricas de abando
 - Pruebas mínimas: 320×568, 568×320, 390×844, 844×390, 430×932, 932×430, 800×1280, 1280×800 dp; texto 100/200%; español/inglés; orientación/safe areas; estado vacío/con datos/error; regresar/rotar/reiniciar.
 - Gate para compartir APK: formato, analyze cero problemas, suite sin regresiones, firma y alineación verificadas, instalación y arranque en emulador, checksum, versión, ruta, instrucciones y limitaciones. Gate producción adicional: pruebas físicas Android/iOS, licencias, seguridad infantil y autorización expresa.
 
-## 6. Secuencia inmediata
+## 6. Secuencia de trabajo
 1. QA-02 en paralelo con UX-01/02: Ema prueba V2 en tablet/celular; obtener capturas. No bloquear auditoría de pantallas por falta de dispositivo.
-2. UX-03: propuesta y trabajo en rama derivada, Inicio adaptable; mantener la misma lógica de navegación y almacenamiento. Añadir pruebas de geometría y flujo, revisar antes de compilar.
-3. UX-04/05: portada, filtros y galería, pruebas multilenguaje/rotación/recuperación.
+2. UX-03. Revisar en equipos reales la visibilidad de Explorar y Continuar mi dibujo, los dos destinos y el regreso tras girar.
+3. UX-04/05. Comprobar en equipos reales la portada, los filtros y el desplazamiento. Completar la revisión de ajustes, exportación y control adulto con lector de pantalla.
 4. QA-03: clave permanente separada bajo control de Ema; preparar próximo APK de QA sin exigir desinstalar V2. Probar mantenimiento de datos de versión siguiente a posterior.
 5. Generar siguiente candidata al cerrar bloque UX, validar físicamente y registrar resultados. Continuar contenido/arte y no activar funcionalidades comerciales hasta resolver decisiones.
 
 ## 7. Registro de decisiones y bloqueos
+- 2026-12-17. UX-03/04 y parte de UX-05 en rama derivada de 68acef6. Cualquier cambio debe cubrir celular vertical y horizontal, y tablet vertical y horizontal. La aceptación física se registra aparte.
+- Corrección de UX-A04. DrawingsBuilder ya filtraba los identificadores ajenos al catálogo. El fallo de lectura global sí podía aparentar una galería vacía. Se añadió una acción para reintentar la consulta sin descartar la última lista válida.
+- QA-03 permanece abierto. La firma temporal del editor no se puede recuperar desde el APK. Conservar las instalaciones existentes hasta disponer de una vía verificada para las obras del usuario.
 - 2026-12-17: preservar main; mantener plan en rama QA, sin modificar ni publicar producción.
 - 2026-12-17: editor V2 aprobado en automatización/emulador; pendiente aceptación física.
 - 2026-12-17: auditoría de Inicio, portada, catálogo, galería, ajustes, onboarding y componentes por código; criterios UX-A01..07 arriba.
