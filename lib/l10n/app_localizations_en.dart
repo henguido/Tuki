@@ -239,6 +239,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get drawings => 'Drawings';
 
   @override
+  String get protectedActions => 'Protected actions';
+
+  @override
+  String get shareUnconfirmed =>
+      'The share menu opened. Sharing could not be confirmed.';
+
+  @override
   String get exportDrawing => 'Export a drawing';
 
   @override
