@@ -22,15 +22,19 @@ class _IntermittentRepository extends MemoryDrawingsRepository {
 }
 
 Future<void> _save(MemoryDrawingsRepository repo, {int revision = 1}) async {
-  await repo.save(DrawingSnapshot(
-    drawingId: 'frog',
-    chapterId: chapter,
-    pageId: 'rana-en-la-hoja',
-    templateRevision: 1,
-    saveRevision: revision,
-    document: const DrawingDocument(fills: {'hoja': 0x7CB342, 'cuerpo': 0xFFC107}),
-    updatedAt: DateTime.utc(2026, 12, 17, 10, revision),
-  ));
+  await repo.save(
+    DrawingSnapshot(
+      drawingId: 'frog',
+      chapterId: chapter,
+      pageId: 'rana-en-la-hoja',
+      templateRevision: 1,
+      saveRevision: revision,
+      document: const DrawingDocument(
+        fills: {'hoja': 0x7CB342, 'cuerpo': 0xFFC107},
+      ),
+      updatedAt: DateTime.utc(2026, 12, 17, 10, revision),
+    ),
+  );
 }
 
 Future<void> _reach(WidgetTester tester, String name) async {
@@ -43,14 +47,23 @@ Future<void> _reach(WidgetTester tester, String name) async {
 void main() {
   setUpAll(loadFonts);
   const sizes = [
-    Size(320, 568), Size(568, 320), Size(390, 844), Size(844, 390),
-    Size(430, 932), Size(932, 430), Size(800, 1280), Size(1280, 800),
-    Size(1200, 1920), Size(1920, 1200),
+    Size(320, 568),
+    Size(568, 320),
+    Size(390, 844),
+    Size(844, 390),
+    Size(430, 932),
+    Size(932, 430),
+    Size(800, 1280),
+    Size(1280, 800),
+    Size(1200, 1920),
+    Size(1920, 1200),
   ];
   for (final size in sizes) {
     for (final scale in [1.0, 2.0]) {
       for (final lang in ['es', 'en']) {
-        testWidgets('Portada y catálogo $size, texto $scale, $lang', (tester) async {
+        testWidgets('Portada y catálogo $size, texto $scale, $lang', (
+          tester,
+        ) async {
           final h = await TestHarness.create(
             deviceLanguage: lang,
             assets: preloadedAssets(realCatalog: true),
@@ -81,25 +94,44 @@ void main() {
           await tester.tap(_key('filter-advanced'));
           await tester.pumpAndSettle();
           final pages = h.deps.catalog.chapters.first.pages
-              .where((p) => p.level.id == 'advanced').toList();
+              .where((p) => p.level.id == 'advanced')
+              .toList();
           expect(pages, hasLength(15));
           final first = _key('page-${pages[0].id}');
-          await tester.scrollUntilVisible(first, 140,
-              scrollable: find.byType(Scrollable).first);
+          await tester.scrollUntilVisible(
+            first,
+            140,
+            scrollable: find.byType(Scrollable).first,
+          );
           await tester.pumpAndSettle();
           if (scale == 1 && size.width >= 800) {
             final second = _key('page-${pages[1].id}');
             expect(tester.getRect(first).top, tester.getRect(second).top);
-            expect(tester.getRect(first).right, lessThan(tester.getRect(second).left));
+            expect(
+              tester.getRect(first).right,
+              lessThan(tester.getRect(second).left),
+            );
           }
           tester.view.physicalSize = Size(size.height, size.width);
           await tester.pumpAndSettle();
-          await tester.drag(find.byType(CustomScrollView), const Offset(0, 1400));
+          await tester.drag(
+            find.byType(CustomScrollView),
+            const Offset(0, 1400),
+          );
           await tester.pumpAndSettle();
           final filter = _key('filter-advanced');
           await _reach(tester, 'filter-advanced');
-          expect(tester.widget<Semantics>(find.descendant(
-              of: filter, matching: find.byType(Semantics)).first).properties.selected, isTrue);
+          expect(
+            tester
+                .widget<Semantics>(
+                  find
+                      .descendant(of: filter, matching: find.byType(Semantics))
+                      .first,
+                )
+                .properties
+                .selected,
+            isTrue,
+          );
           expect(h.drawings.rows, isEmpty);
           expect(tester.takeException(), isNull);
         });
@@ -122,8 +154,10 @@ void main() {
             expect(recent.hitTestable(), findsOneWidget);
             expect(explore.hitTestable(), findsOneWidget);
           }
-          expect(tester.getRect(recent).bottom,
-              lessThan(tester.getRect(explore).top));
+          expect(
+            tester.getRect(recent).bottom,
+            lessThan(tester.getRect(explore).top),
+          );
           final art = tester.getRect(_key('art-$chapter'));
           if (size.width > size.height) {
             expect(art.right, lessThan(tester.getRect(explore).left));
@@ -153,9 +187,13 @@ void main() {
     }
   }
 
-  testWidgets('Atajos en tablet respetan el nivel elegido y vuelven a Inicio', (tester) async {
+  testWidgets('Atajos en tablet respetan el nivel elegido y vuelven a Inicio', (
+    tester,
+  ) async {
     final h = await TestHarness.create(
-      assets: preloadedAssets(realCatalog: true), prefs: {'ageRange': '6-8'});
+      assets: preloadedAssets(realCatalog: true),
+      prefs: {'ageRange': '6-8'},
+    );
     await pumpApp(tester, h, size: const Size(1280, 800));
     final pages = h.deps.catalog.chapters.first.pages;
     final suggested = pages.firstWhere((page) => page.level.id == 'detailed');
@@ -172,7 +210,9 @@ void main() {
     expect(h.drawings.rows, isEmpty);
   });
 
-  testWidgets('Acciones visibles con barras de sistema en 320 x 568', (tester) async {
+  testWidgets('Acciones visibles con barras de sistema en 320 x 568', (
+    tester,
+  ) async {
     tester.view.padding = const FakeViewPadding(top: 24, bottom: 24);
     final h = await TestHarness.create();
     await pumpApp(tester, h, size: const Size(320, 568));
@@ -183,7 +223,9 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('El dibujo más reciente vuelve al editor desde Inicio', (tester) async {
+  testWidgets('El dibujo más reciente vuelve al editor desde Inicio', (
+    tester,
+  ) async {
     final h = await TestHarness.create();
     await _save(h.drawings);
     await pumpApp(tester, h, size: const Size(1280, 800));
@@ -199,52 +241,74 @@ void main() {
     expect(h.drawings.writeAttempts, 1);
   });
 
-  testWidgets('Una lectura fallida se puede reintentar y conserva el último resultado', (tester) async {
-    final repo = _IntermittentRepository();
-    await _save(repo);
-    final h = await TestHarness.create(drawings: repo);
-    await pumpApp(tester, h);
-    expect(_key('retry-drawings'), findsOneWidget);
-    expect(_key('explore-$chapter'), findsOneWidget);
-    await tester.tap(_key('tab-1'));
-    await tester.pumpAndSettle();
-    expect(_key('gallery-empty'), findsNothing);
-    expect(find.text('No pudimos cargar tus dibujos.'), findsOneWidget);
-    repo.offline = false;
-    await tester.tap(_key('retry-drawings'));
-    await tester.pumpAndSettle();
-    expect(_key('gallery-rana-en-la-hoja'), findsOneWidget);
-    repo.offline = true;
-    await _save(repo, revision: 2);
-    await tester.pumpAndSettle();
-    expect(_key('retry-drawings'), findsOneWidget);
-    expect(_key('gallery-rana-en-la-hoja'), findsOneWidget);
-    repo.offline = false;
-    await tester.tap(_key('retry-drawings'));
-    await tester.pumpAndSettle();
-    expect(_key('retry-drawings'), findsNothing);
-    expect(repo.writeAttempts, 2);
-  });
+  testWidgets(
+    'Una lectura fallida se puede reintentar y conserva el último resultado',
+    (tester) async {
+      final repo = _IntermittentRepository();
+      await _save(repo);
+      final h = await TestHarness.create(drawings: repo);
+      await pumpApp(tester, h);
+      expect(_key('retry-drawings'), findsOneWidget);
+      expect(_key('explore-$chapter'), findsOneWidget);
+      await tester.tap(_key('tab-1'));
+      await tester.pumpAndSettle();
+      expect(_key('gallery-empty'), findsNothing);
+      expect(find.text('No pudimos cargar tus dibujos.'), findsOneWidget);
+      repo.offline = false;
+      await tester.tap(_key('retry-drawings'));
+      await tester.pumpAndSettle();
+      expect(_key('gallery-rana-en-la-hoja'), findsOneWidget);
+      repo.offline = true;
+      await _save(repo, revision: 2);
+      await tester.pumpAndSettle();
+      expect(_key('retry-drawings'), findsOneWidget);
+      expect(_key('gallery-rana-en-la-hoja'), findsOneWidget);
+      repo.offline = false;
+      await tester.tap(_key('retry-drawings'));
+      await tester.pumpAndSettle();
+      expect(_key('retry-drawings'), findsNothing);
+      expect(repo.writeAttempts, 2);
+    },
+  );
 
-  testWidgets('Mis dibujos monta filas a demanda y llega hasta la última obra', (tester) async {
-    final h = await TestHarness.create(assets: preloadedAssets(realCatalog: true));
-    final pages = h.deps.catalog.chapters.first.pages;
-    for (final (index, page) in pages.indexed) {
-      await h.drawings.save(DrawingSnapshot(
-        drawingId: page.id, chapterId: chapter, pageId: page.id,
-        templateRevision: 1, saveRevision: 1, document: DrawingDocument.empty,
-        updatedAt: DateTime.utc(2026, 12, 17).subtract(Duration(minutes: index)),
-      ));
-    }
-    await pumpApp(tester, h, size: const Size(1280, 800));
-    await tester.tap(_key('tab-1'));
-    await tester.pumpAndSettle();
-    expect(_key('gallery-${pages.first.id}'), findsOneWidget);
-    final last = _key('gallery-${pages.last.id}');
-    expect(last, findsNothing);
-    await tester.scrollUntilVisible(last, 480, scrollable: find.byType(Scrollable).first);
-    await tester.pumpAndSettle();
-    expect(last.hitTestable(), findsOneWidget);
-    expect(tester.takeException(), isNull);
-  });
+  testWidgets(
+    'Mis dibujos monta filas a demanda y llega hasta la última obra',
+    (tester) async {
+      final h = await TestHarness.create(
+        assets: preloadedAssets(realCatalog: true),
+      );
+      final pages = h.deps.catalog.chapters.first.pages;
+      for (final (index, page) in pages.indexed) {
+        await h.drawings.save(
+          DrawingSnapshot(
+            drawingId: page.id,
+            chapterId: chapter,
+            pageId: page.id,
+            templateRevision: 1,
+            saveRevision: 1,
+            document: DrawingDocument.empty,
+            updatedAt: DateTime.utc(
+              2026,
+              12,
+              17,
+            ).subtract(Duration(minutes: index)),
+          ),
+        );
+      }
+      await pumpApp(tester, h, size: const Size(1280, 800));
+      await tester.tap(_key('tab-1'));
+      await tester.pumpAndSettle();
+      expect(_key('gallery-${pages.first.id}'), findsOneWidget);
+      final last = _key('gallery-${pages.last.id}');
+      expect(last, findsNothing);
+      await tester.scrollUntilVisible(
+        last,
+        480,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.pumpAndSettle();
+      expect(last.hitTestable(), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    },
+  );
 }
