@@ -188,6 +188,9 @@ class AppLocalizationsEs extends AppLocalizations {
       'Esta lámina cambió de versión y no se puede abrir aquí. Tu dibujo sigue guardado.';
 
   @override
+  String get drawingsLoadError => 'No pudimos cargar tus dibujos.';
+
+  @override
   String get galleryEmpty =>
       'Aquí aparecerán tus dibujos cuando empieces a colorear.';
 
