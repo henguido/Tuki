@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../app/adaptive_layout.dart';
 import '../../app/dependencies.dart';
 import '../../app/theme.dart';
 import '../../app/widgets.dart';
@@ -91,27 +92,35 @@ class _CoverScreenState extends State<CoverScreen> with WidgetsBindingObserver {
     final lang = contentLanguage(context);
     final title = _chapter.title.of(lang);
 
-    final image = Image.asset(
-      _chapter.coverAsset,
-      fit: BoxFit.cover,
-      semanticLabel: title,
+    final image = ClipRRect(
+      borderRadius: BorderRadius.circular(TukiLayout.cardRadius),
+      child: Image.asset(
+        _chapter.coverAsset,
+        key: const ValueKey('cover-art'),
+        fit: BoxFit.cover,
+        alignment: Alignment.topCenter,
+        excludeFromSemantics: true,
+        errorBuilder: (_, _, _) => const ColoredBox(
+          color: TukiColors.selectedTint,
+          child: Center(child: Icon(Icons.forest_rounded, size: 64, color: TukiColors.turquoise)),
+        ),
+      ),
     );
     final header = Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         TukiRoundButton(
           icon: Icons.arrow_back_rounded,
           label: l.back,
           onPressed: () => Navigator.of(context).maybePop(),
         ),
-        const SizedBox(width: 10),
+        const SizedBox(width: 12),
         Expanded(
-          child: Center(
-            heightFactor: 1,
-            child: TukiTitleBadge(title, size: 30),
+          child: Semantics(
+            header: true,
+            child: Text(title, key: const ValueKey('cover-title'),
+                style: tukiText(26, weight: 700, height: 1.1)),
           ),
         ),
-        const SizedBox(width: 62),
       ],
     );
     final panel = _Panel(
@@ -120,88 +129,64 @@ class _CoverScreenState extends State<CoverScreen> with WidgetsBindingObserver {
       prefs: _prefs!,
       onColor: _openPages,
     );
-
     return PopScope(
       onPopInvokedWithResult: (didPop, _) {
         if (didPop) _audio?.stopAll();
       },
       child: Scaffold(
-        body: OrientationBuilder(
-          builder: (context, orientation) {
-            if (orientation == Orientation.landscape) {
-              return Row(
-                children: [
-                  Expanded(
-                    child: Stack(
-                      fit: StackFit.expand,
-                      children: [
-                        image,
-                        SafeArea(
-                          child: Padding(
-                            padding: const EdgeInsets.all(12),
-                            child: Align(
-                              alignment: Alignment.topCenter,
-                              child: header,
+        body: SafeArea(
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: TukiLayout.contentWidth),
+              child: LayoutBuilder(
+                builder: (context, box) {
+                  final split = TukiLayout.split(box);
+                  final pad = box.maxHeight < 480 ? 10.0 : 16.0;
+                  final height = (box.maxHeight - pad * 2).clamp(120.0, 1150.0);
+                  final width = box.maxWidth - pad * 2;
+                  final artHeight = (height - 335).clamp(144.0, width * 1.25 + 1);
+                  return SingleChildScrollView(
+                    padding: EdgeInsets.all(pad),
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(minHeight: height),
+                      child: split
+                          ? Row(
+                              children: [
+                                SizedBox(
+                                  height: height.clamp(120.0, width * 0.62),
+                                  width: (height * 0.8).clamp(width * 0.35, width * 0.5),
+                                  child: image,
+                                ),
+                                SizedBox(width: pad),
+                                Expanded(
+                                  child: Column(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      header,
+                                      const SizedBox(height: 12),
+                                      panel,
+                                    ],
+                                  ),
+                                ),
+                              ],
+                            )
+                          : Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                header,
+                                const SizedBox(height: 12),
+                                SizedBox(height: artHeight, child: image),
+                                const SizedBox(height: 12),
+                                panel,
+                              ],
                             ),
-                          ),
-                        ),
-                      ],
                     ),
-                  ),
-                  SafeArea(
-                    left: false,
-                    child: SizedBox(
-                      width: (MediaQuery.sizeOf(context).width * 0.42).clamp(
-                        280.0,
-                        440.0,
-                      ),
-                      child: Center(
-                        child: SingleChildScrollView(
-                          padding: const EdgeInsets.all(12),
-                          child: panel,
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              );
-            }
-            // Vertical: la ilustración ocupa todo el espacio libre y el
-            // texto con los controles queda debajo, fuera de la imagen.
-            final screen = MediaQuery.sizeOf(context);
-            return Column(
-              children: [
-                Expanded(
-                  child: Stack(
-                    fit: StackFit.expand,
-                    children: [
-                      image,
-                      SafeArea(
-                        bottom: false,
-                        child: Padding(
-                          padding: const EdgeInsets.all(12),
-                          child: Align(
-                            alignment: Alignment.topCenter,
-                            child: header,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                SafeArea(
-                  top: false,
-                  child: ConstrainedBox(
-                    constraints: BoxConstraints(maxHeight: screen.height * 0.6),
-                    child: SingleChildScrollView(
-                      padding: const EdgeInsets.all(12),
-                      child: panel,
-                    ),
-                  ),
-                ),
-              ],
-            );
-          },
+                  );
+                },
+              ),
+            ),
+          ),
         ),
       ),
     );
@@ -244,12 +229,10 @@ class _Panel extends StatelessWidget {
           const SizedBox(height: 12),
           ListenableBuilder(
             listenable: Listenable.merge([audio, prefs]),
-            // Dos mitades fijas: los botones no se mueven al cambiar
-            // entre «Escuchar» y «Pausar».
-            builder: (context, _) => Row(
-              children: [
-                Expanded(
-                  child: _AudioButton(
+            builder: (context, _) => LayoutBuilder(
+              builder: (context, box) {
+                final stack = box.maxWidth < 190 + MediaQuery.textScalerOf(context).scale(19) * 7;
+                final narration = _AudioButton(
                     key: const ValueKey('audio-narration'),
                     status: audio.narrationStatus,
                     enabled: prefs.narrationEnabled,
@@ -258,11 +241,8 @@ class _Panel extends StatelessWidget {
                     idleIcon: Icons.volume_up_rounded,
                     semantics: l.narrationSemantics,
                     onPressed: audio.toggleNarration,
-                  ),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: _AudioButton(
+                  );
+                final ambience = _AudioButton(
                     key: const ValueKey('audio-ambience'),
                     status: audio.ambienceStatus,
                     enabled: prefs.ambienceEnabled,
@@ -271,9 +251,19 @@ class _Panel extends StatelessWidget {
                     idleIcon: Icons.music_note_rounded,
                     semantics: l.ambienceSemantics,
                     onPressed: audio.toggleAmbience,
-                  ),
-                ),
-              ],
+                  );
+                if (stack) {
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [narration, const SizedBox(height: 8), ambience],
+                  );
+                }
+                return Row(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [Expanded(child: narration), const SizedBox(width: 10),
+                    Expanded(child: ambience)],
+                );
+              },
             ),
           ),
           const SizedBox(height: 12),
@@ -344,6 +334,7 @@ class _AudioButton extends StatelessWidget {
       button: true,
       enabled: usable,
       label: semantics(state),
+      onTap: usable ? onPressed : null,
       excludeSemantics: true,
       child: Opacity(
         opacity: usable ? 1 : 0.6,
@@ -359,7 +350,7 @@ class _AudioButton extends StatelessWidget {
               constraints: const BoxConstraints(minHeight: 52),
               child: Padding(
                 padding: const EdgeInsets.symmetric(
-                  horizontal: 12,
+                  horizontal: 8,
                   vertical: 8,
                 ),
                 child: Row(
