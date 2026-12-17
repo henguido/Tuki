@@ -227,6 +227,13 @@ class _Panel extends StatelessWidget {
             style: tukiText(21, weight: 500, height: 1.25),
           ),
           const SizedBox(height: 12),
+          TukiPrimaryButton(
+            key: const ValueKey('cover-color'),
+            label: l.colorIn,
+            icon: Icons.brush_rounded,
+            onPressed: onColor,
+          ),
+          const SizedBox(height: 12),
           ListenableBuilder(
             listenable: Listenable.merge([audio, prefs]),
             builder: (context, _) => LayoutBuilder(
@@ -265,13 +272,6 @@ class _Panel extends StatelessWidget {
                 );
               },
             ),
-          ),
-          const SizedBox(height: 12),
-          TukiPrimaryButton(
-            key: const ValueKey('cover-color'),
-            label: l.colorIn,
-            icon: Icons.brush_rounded,
-            onPressed: onColor,
           ),
         ],
       ),
