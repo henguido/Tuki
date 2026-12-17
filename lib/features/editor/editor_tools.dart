@@ -42,7 +42,7 @@ class _EditorToolPanelState extends State<EditorToolPanel> {
     return LayoutBuilder(
       builder: (context, constraints) {
         final scaled = MediaQuery.textScalerOf(context).scale(16) > 23;
-        final dense = widget.compact || constraints.maxWidth < 310 || scaled;
+        final dense = widget.compact || constraints.maxWidth < 240 || scaled;
         return ListenableBuilder(
           listenable: controller,
           builder: (context, _) {
