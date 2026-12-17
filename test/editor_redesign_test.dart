@@ -50,16 +50,17 @@ void main() {
 
         await tapReachable(tester, 'palette-more');
         await tapReachable(tester, 'color-8e44ad');
-        final controller = tester.widget<DrawingCanvas>(
-          find.byType(DrawingCanvas),
-        ).controller;
+        final controller = tester
+            .widget<DrawingCanvas>(find.byType(DrawingCanvas))
+            .controller;
         expect(controller.color, 0x8e44ad);
 
         // The final color remains reachable and the side tools stay pinned.
         await tester.ensureVisible(key('color-ffffff'));
         await tester.pumpAndSettle();
         expect(key('color-ffffff').hitTestable(), findsOneWidget);
-        if (size.width >= 900 || (size.width >= 520 && size.width > size.height)) {
+        if (size.width >= 900 ||
+            (size.width >= 520 && size.width > size.height)) {
           expect(key('tool-fill').hitTestable(), findsOneWidget);
         }
         await tapReachable(tester, 'tool-brush');
@@ -71,10 +72,16 @@ void main() {
         await tapReachable(tester, 'editor-fullscreen');
         final canvasArea = tester.getRect(key('fullscreen-canvas-area'));
         final panel = tester.getRect(key('fullscreen-tool-panel'));
-        expect(canvasArea.overlaps(panel), isFalse,
-            reason: 'immersive tools must never cover the painting area');
-        expect(key('palette-more'), findsNothing,
-            reason: 'expanded palette is retained when the layout changes');
+        expect(
+          canvasArea.overlaps(panel),
+          isFalse,
+          reason: 'immersive tools must never cover the painting area',
+        );
+        expect(
+          key('palette-more'),
+          findsNothing,
+          reason: 'expanded palette is retained when the layout changes',
+        );
         expect(controller.color, 0x8e44ad);
         await tapReachable(tester, 'editor-toggle-tools');
         expect(key('fullscreen-tool-panel'), findsNothing);
