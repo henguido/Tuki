@@ -34,7 +34,7 @@ jobs:
           adb shell df -h /data
           adb shell cat /proc/meminfo | head -5
           adb shell service check package
-          sleep 20
+          sleep 45
           adb logcat -c
           echo '=== STREAMING INSTALL ==='
           adb install --no-incremental "$APK" 2>&1
@@ -66,10 +66,10 @@ jobs:
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: '37.0'
-          target: google_apis
+          target: aosp_atd
           arch: x86_64
           profile: pixel_7
-          ram-size: 6144M
+          ram-size: 4096M
           disk-size: 4096M
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
           disable-animations: true
