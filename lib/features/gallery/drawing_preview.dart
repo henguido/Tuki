@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../app/dependencies.dart';
 import '../../app/theme.dart';
 import '../../data/local/drawings_repository.dart';
+import '../../l10n/app_localizations.dart';
 import '../chapters/catalog.dart';
 import '../editor/canvas_viewport.dart';
 import '../editor/drawing_document.dart';
@@ -11,10 +12,14 @@ import '../editor/page_template.dart';
 
 /// Reconsulta las obras guardadas cada vez que cambia el repositorio.
 class DrawingsBuilder extends StatefulWidget {
-  const DrawingsBuilder({super.key, required this.builder});
+  const DrawingsBuilder({super.key, required this.builder}) : withStatus = null;
+
+  const DrawingsBuilder.withStatus({super.key, required this.withStatus}) : builder = null;
+
+  final Widget Function(BuildContext, List<StoredDrawing>?, VoidCallback?)? withStatus;
 
   /// `drawings` es `null` mientras carga.
-  final Widget Function(BuildContext context, List<StoredDrawing>? drawings)
+  final Widget Function(BuildContext context, List<StoredDrawing>? drawings)?
   builder;
 
   @override
@@ -25,6 +30,7 @@ class _DrawingsBuilderState extends State<DrawingsBuilder> {
   DrawingsRepository? _repo;
   List<StoredDrawing>? _drawings;
   int _generation = 0;
+  bool _failed = false;
 
   @override
   void didChangeDependencies() {
@@ -32,6 +38,8 @@ class _DrawingsBuilderState extends State<DrawingsBuilder> {
     final deps = AppScope.of(context);
     if (!identical(deps.drawings, _repo)) {
       _repo?.changes.removeListener(_reload);
+      _drawings = null;
+      _failed = false;
       _repo = deps.drawings..changes.addListener(_reload);
       _reload();
     }
@@ -44,7 +52,10 @@ class _DrawingsBuilderState extends State<DrawingsBuilder> {
     try {
       list = await _repo!.all();
     } catch (_) {
-      list = const [];
+      if (mounted && generation == _generation) {
+        setState(() => _failed = true);
+      }
+      return;
     }
     // Solo obras cuya lámina sigue en el catálogo.
     list = [
@@ -52,7 +63,10 @@ class _DrawingsBuilderState extends State<DrawingsBuilder> {
         if (catalog.chapterById(d.chapterId)?.pageById(d.pageId) != null) d,
     ];
     if (mounted && generation == _generation) {
-      setState(() => _drawings = list);
+      setState(() {
+        _failed = false;
+        _drawings = list;
+      });
     }
   }
 
@@ -63,7 +77,50 @@ class _DrawingsBuilderState extends State<DrawingsBuilder> {
   }
 
   @override
-  Widget build(BuildContext context) => widget.builder(context, _drawings);
+  Widget build(BuildContext context) {
+    final statusBuilder = widget.withStatus;
+    if (statusBuilder != null) {
+      return statusBuilder(context, _drawings, _failed ? _reload : null);
+    }
+    if (_failed) {
+      return Center(
+        child: SingleChildScrollView(child: DrawingListError(onRetry: _reload)),
+      );
+    }
+    return widget.builder!(context, _drawings);
+  }
+}
+
+/// Un error de lectura no significa que la galería esté vacía.
+class DrawingListError extends StatelessWidget {
+  const DrawingListError({super.key, required this.onRetry});
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    return Semantics(
+      liveRegion: true,
+      child: Padding(
+        padding: const EdgeInsets.all(8),
+        child: Wrap(
+          alignment: WrapAlignment.center,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          spacing: 12,
+          children: [
+            Text(l.drawingsLoadError, style: tukiText(17, weight: 600)),
+            TextButton.icon(
+              key: const ValueKey('retry-drawings'),
+              style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
+              onPressed: onRetry,
+              icon: const Icon(Icons.refresh_rounded),
+              label: Text(l.retry),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 }
 
 /// Miniatura generada a demanda con el mismo render que el editor.
