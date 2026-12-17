@@ -1,4 +1,4 @@
-name: TUKI QA actualización y persistencia
+name: TUKI QA firma, actualización y persistencia
 on:
   push:
     branches: ['qa/adultos-adaptable-20261217']
