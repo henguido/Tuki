@@ -75,6 +75,7 @@ class _Option extends StatelessWidget {
     return Semantics(
       button: true,
       selected: selected,
+      onTap: onTap,
       label: detail == null ? label : '$label. $detail',
       excludeSemantics: true,
       child: Material(
