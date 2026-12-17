@@ -161,6 +161,7 @@ class FakeExportGateway implements ExportGateway {
   final List<(String name, Uint8List png)> saved = [];
   final List<(String name, Uint8List png)> shared = [];
   int calls = 0;
+  bool receivedShareOrigin = false;
 
   @override
   Future<ExportResult> save(Uint8List png, String fileName) async {
@@ -170,7 +171,8 @@ class FakeExportGateway implements ExportGateway {
   }
 
   @override
-  Future<ExportResult> share(Uint8List png, String fileName) async {
+  Future<ExportResult> share(Uint8List png, String fileName, {ExportPresentation? presentation}) async {
+    receivedShareOrigin = presentation?.shareOrigin()?.isEmpty == false;
     calls++;
     if (next == ExportResult.done) shared.add((fileName, png));
     return next;
@@ -212,6 +214,7 @@ class TestHarness {
     Map<String, Object> prefs = const {},
     MemoryDrawingsRepository? drawings,
     bool instantExportRender = false,
+    PngRenderer? exportRenderer,
     // La configuración inicial de edad tiene sus propias pruebas; el resto
     // parte de una app que ya la mostró.
     bool firstRun = false,
@@ -238,9 +241,9 @@ class TestHarness {
       entitlements: await Entitlements.load(catalog: catalog, gateway: gateway),
       exportGateway: exportGateway,
       // El render real necesita reloj real; se prueba aparte.
-      exportRenderer: instantExportRender
+      exportRenderer: exportRenderer ?? (instantExportRender
           ? (_, _) async => Uint8List.fromList([0x89, 0x50, 0x4E, 0x47])
-          : null,
+          : null),
     );
     return TestHarness._(deps, memory, audio, exportGateway);
   }
