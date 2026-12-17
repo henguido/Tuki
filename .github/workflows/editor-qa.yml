@@ -1,0 +1,107 @@
+name: TUKI editor redesign QA
+on:
+  push:
+    branches: ['qa/editor-responsive-v2-20261217']
+    paths: ['.github/workflows/editor-qa.yml']
+permissions:
+  contents: read
+jobs:
+  quality:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: '3.47.4'
+          cache: true
+      - run: flutter pub get
+      - name: Format edited Dart files
+        run: |
+          dart format lib/features/editor/editor_screen.dart lib/features/editor/editor_tools.dart test/editor_redesign_test.dart
+          git diff --stat
+          git diff -- lib/features/editor/editor_screen.dart lib/features/editor/editor_tools.dart test/editor_redesign_test.dart
+      - name: Analyze entire project
+        run: flutter analyze
+      - name: Responsive regression tests and full suite
+        run: flutter test --reporter expanded
+  apk:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: '3.47.4'
+          cache: true
+      - run: flutter pub get
+      - run: dart format lib/features/editor/editor_screen.dart lib/features/editor/editor_tools.dart test/editor_redesign_test.dart
+      - name: Build signed isolated editor QA release
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path('android/app/build.gradle.kts')
+          s = p.read_text()
+          for before, after in [
+              ('applicationId = "dev.tukiapp.tuki_little_adventures"', 'applicationId = "dev.tukiapp.tuki_little_adventures.qa.editorv2"'),
+              ('manifestPlaceholders["appLabel"] = "TUKI"', 'manifestPlaceholders["appLabel"] = "TUKI QA Editor V2"'),
+          ]:
+              assert s.count(before) == 1, before
+              s = s.replace(before, after)
+          p.write_text(s)
+          PY
+          umask 077
+          export TUKI_UPLOAD_STORE_PASSWORD="$(openssl rand -hex 24)"
+          export TUKI_UPLOAD_KEY_PASSWORD="$TUKI_UPLOAD_STORE_PASSWORD"
+          echo "::add-mask::$TUKI_UPLOAD_STORE_PASSWORD"
+          KEY="$RUNNER_TEMP/tuki-editor-v2.p12"
+          trap 'rm -f "$KEY" android/key.properties' EXIT
+          keytool -genkeypair -noprompt -storetype PKCS12 -keystore "$KEY" -storepass:env TUKI_UPLOAD_STORE_PASSWORD -keypass:env TUKI_UPLOAD_KEY_PASSWORD -alias tuki-editor-v2 -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=TUKI QA Editor V2"
+          printf 'storeFile=%s\nkeyAlias=tuki-editor-v2\n' "$KEY" > android/key.properties
+          flutter build apk --release --build-name=1.0.1 --build-number=2
+          mkdir -p dist
+          cp build/app/outputs/flutter-apk/app-release.apk dist/TUKI-QA-Editor-V2.apk
+      - name: Verify signature, Android ABI and 16 KB zip alignment
+        shell: bash
+        run: |
+          set -euo pipefail
+          APK=dist/TUKI-QA-Editor-V2.apk
+          TOOLS="$(dirname "$(find "$ANDROID_HOME/build-tools" -mindepth 2 -maxdepth 2 -name apksigner -type f | sort -V | tail -1)")"
+          "$TOOLS/apksigner" verify --verbose --print-certs "$APK"
+          "$TOOLS/aapt" dump badging "$APK" | grep -E 'package:|sdkVersion:|targetSdkVersion:|native-code:|application-label:'
+          "$TOOLS/zipalign" -c -P 16 4 "$APK"
+          sha256sum "$APK"
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Install and open signed APK on Android 17
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: '37.0'
+          target: aosp_atd
+          arch: x86_64
+          profile: pixel_7
+          ram-size: 4096M
+          disk-size: 4096M
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
+          disable-animations: true
+          script: |
+            adb shell getprop ro.build.version.sdk
+            adb install --no-incremental dist/TUKI-QA-Editor-V2.apk
+            adb shell pm path dev.tukiapp.tuki_little_adventures.qa.editorv2
+            adb shell am start -W -n dev.tukiapp.tuki_little_adventures.qa.editorv2/dev.tukiapp.tuki_little_adventures.MainActivity
+            sleep 10
+            adb shell pidof dev.tukiapp.tuki_little_adventures.qa.editorv2
+      - name: Upload validated direct-install APK
+        uses: actions/upload-artifact@v7
+        with:
+          path: dist/TUKI-QA-Editor-V2.apk
+          archive: false
+          retention-days: 14
+          if-no-files-found: error
