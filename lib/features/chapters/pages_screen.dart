@@ -149,10 +149,7 @@ class _FilterBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final lang = contentLanguage(context);
-    return Wrap(
-        spacing: 8,
-        runSpacing: 8,
-        children: [
+    final chips = <Widget>[
           _FilterChip(
             key: const ValueKey('filter-all'),
             label: l.filterAll,
@@ -175,8 +172,26 @@ class _FilterBar extends StatelessWidget {
               selected: selected == level.id,
               onTap: () => onSelected(level.id),
             ),
-        ],
-    );
+        ];
+    // En poca altura o con texto grande se conserva espacio para la
+    // primera lámina. El filtro sigue siendo una lista desplazable.
+    final font = MediaQuery.textScalerOf(context).scale(17);
+    final size = MediaQuery.sizeOf(context);
+    if (size.height < 480 || (font > 23 && size.width < 700)) {
+      return SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (final (i, chip) in chips.indexed) ...[
+              if (i != 0) const SizedBox(width: 8),
+              chip,
+            ],
+          ],
+        ),
+      );
+    }
+    return Wrap(spacing: 8, runSpacing: 8, children: chips);
   }
 }
 
@@ -219,7 +234,7 @@ class _FilterChip extends StatelessWidget {
           child: ConstrainedBox(
             constraints: const BoxConstraints(minHeight: 48, minWidth: 48),
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 14),
+              padding: const EdgeInsets.symmetric(horizontal: 10),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
@@ -227,7 +242,7 @@ class _FilterChip extends StatelessWidget {
                     LevelLeaves(
                       step: leaves!.$1,
                       total: leaves!.$2,
-                      size: 15,
+                      size: 13,
                       color: foreground,
                     ),
                     const SizedBox(width: 6),
