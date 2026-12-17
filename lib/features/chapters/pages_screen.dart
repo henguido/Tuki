@@ -64,7 +64,9 @@ class _PagesScreenState extends State<PagesScreen> {
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: TukiLayout.contentWidth),
+            constraints: const BoxConstraints(
+              maxWidth: TukiLayout.contentWidth,
+            ),
             child: Padding(
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
               child: Column(
@@ -81,45 +83,50 @@ class _PagesScreenState extends State<PagesScreen> {
                     child: DrawingsBuilder(
                       builder: (context, drawings) => LayoutBuilder(
                         builder: (context, box) => CustomScrollView(
-                        slivers: [
-                          SliverPadding(
-                            padding: const EdgeInsets.only(top: 6),
-                            sliver: SliverList.list(
-                              children: [
-                                Semantics(
-                                  header: true,
-                                  child: Text(
-                                    l.choosePage,
-                                    style: tukiText(28, weight: 700),
+                          slivers: [
+                            SliverPadding(
+                              padding: const EdgeInsets.only(top: 6),
+                              sliver: SliverList.list(
+                                children: [
+                                  Semantics(
+                                    header: true,
+                                    child: Text(
+                                      l.choosePage,
+                                      style: tukiText(28, weight: 700),
+                                    ),
                                   ),
-                                ),
-                                const SizedBox(height: 8),
-                                _FilterBar(
-                                  levels: deps.catalog.levels,
-                                  selected: _filter,
-                                  onSelected: (id) =>
-                                      setState(() => _filter = id),
-                                ),
-                                const SizedBox(height: 10),
-                                if (pages.isEmpty)
-                                  _EmptyLevel(
-                                    onShowAll: () =>
-                                        setState(() => _filter = null),
+                                  const SizedBox(height: 8),
+                                  _FilterBar(
+                                    levels: deps.catalog.levels,
+                                    selected: _filter,
+                                    onSelected: (id) =>
+                                        setState(() => _filter = id),
                                   ),
-                              ],
+                                  const SizedBox(height: 10),
+                                  if (pages.isEmpty)
+                                    _EmptyLevel(
+                                      onShowAll: () =>
+                                          setState(() => _filter = null),
+                                    ),
+                                ],
+                              ),
                             ),
-                          ),
-                          TukiCardRows(
-                            count: pages.length,
-                            columns: TukiLayout.columns(context, box.maxWidth),
-                            itemBuilder: (context, i) => _PageCard(
-                              chapterId: widget.chapterId,
-                              page: pages[i],
-                              drawing: _drawingOf(drawings, pages[i]),
-                              recommended: _filter == null && recommender.isRecommended(pages[i]),
+                            TukiCardRows(
+                              count: pages.length,
+                              columns: TukiLayout.columns(
+                                context,
+                                box.maxWidth,
+                              ),
+                              itemBuilder: (context, i) => _PageCard(
+                                chapterId: widget.chapterId,
+                                page: pages[i],
+                                drawing: _drawingOf(drawings, pages[i]),
+                                recommended:
+                                    _filter == null &&
+                                    recommender.isRecommended(pages[i]),
+                              ),
                             ),
-                          ),
-                        ],
+                          ],
                         ),
                       ),
                     ),
@@ -150,29 +157,25 @@ class _FilterBar extends StatelessWidget {
     final l = AppLocalizations.of(context);
     final lang = contentLanguage(context);
     final chips = <Widget>[
-          _FilterChip(
-            key: const ValueKey('filter-all'),
-            label: l.filterAll,
-            semanticLabel: l.filterSemantics(l.filterAll),
-            selected: selected == null,
-            onTap: () => onSelected(null),
+      _FilterChip(
+        key: const ValueKey('filter-all'),
+        label: l.filterAll,
+        semanticLabel: l.filterSemantics(l.filterAll),
+        selected: selected == null,
+        onTap: () => onSelected(null),
+      ),
+      for (final level in levels)
+        _FilterChip(
+          key: ValueKey('filter-${level.id}'),
+          label: level.name.of(lang),
+          semanticLabel: l.filterSemantics(
+            l.levelSemantics(level.name.of(lang), level.order, levels.length),
           ),
-          for (final level in levels)
-            _FilterChip(
-              key: ValueKey('filter-${level.id}'),
-              label: level.name.of(lang),
-              semanticLabel: l.filterSemantics(
-                l.levelSemantics(
-                  level.name.of(lang),
-                  level.order,
-                  levels.length,
-                ),
-              ),
-              leaves: (level.order, levels.length),
-              selected: selected == level.id,
-              onTap: () => onSelected(level.id),
-            ),
-        ];
+          leaves: (level.order, levels.length),
+          selected: selected == level.id,
+          onTap: () => onSelected(level.id),
+        ),
+    ];
     // En poca altura o con texto grande se conserva espacio para la
     // primera lámina. El filtro sigue siendo una lista desplazable.
     final font = MediaQuery.textScalerOf(context).scale(17);
@@ -247,10 +250,12 @@ class _FilterChip extends StatelessWidget {
                     ),
                     const SizedBox(width: 6),
                   ],
-                  Flexible(child: Text(
-                    label,
-                    style: tukiText(17, weight: 700, color: foreground),
-                  )),
+                  Flexible(
+                    child: Text(
+                      label,
+                      style: tukiText(17, weight: 700, color: foreground),
+                    ),
+                  ),
                 ],
               ),
             ),
@@ -328,47 +333,51 @@ class _PageCard extends StatelessWidget {
 
     void open() => Navigator.of(context).push(
       EditorScreen.route(
-        chapterId: chapterId, pageId: page.id, origin: EditorOrigin.pages,
+        chapterId: chapterId,
+        pageId: page.id,
+        origin: EditorOrigin.pages,
       ),
     );
     final details = Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(title, style: tukiText(22, weight: 700, height: 1.15)),
-                  const SizedBox(height: 8),
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 4,
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    children: [
-                      LevelBadge(level: page.level),
-                      Text(age, style: tukiText(16, weight: 500)),
-                    ],
-                  ),
-                  if (recommended || drawing != null) ...[
-                    const SizedBox(height: 6),
-                    Wrap(
-                      spacing: 10,
-                      runSpacing: 2,
-                      children: [
-                        if (recommended)
-                          _Tag(
-                            key: ValueKey('recommended-${page.id}'),
-                            icon: Icons.star_rounded,
-                            text: l.recommended,
-                          ),
-                        if (drawing != null)
-                          _Tag(
-                            key: ValueKey('progress-${page.id}'),
-                            icon: Icons.brush_rounded,
-                            text: l.inProgress,
-                          ),
-                      ],
-                    ),
-                  ],
-                ],
-              );
-    final preview = Center(child: DrawingPreview(page: page, drawing: drawing));
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(title, style: tukiText(22, weight: 700, height: 1.15)),
+        const SizedBox(height: 8),
+        Wrap(
+          spacing: 8,
+          runSpacing: 4,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            LevelBadge(level: page.level),
+            Text(age, style: tukiText(16, weight: 500)),
+          ],
+        ),
+        if (recommended || drawing != null) ...[
+          const SizedBox(height: 6),
+          Wrap(
+            spacing: 10,
+            runSpacing: 2,
+            children: [
+              if (recommended)
+                _Tag(
+                  key: ValueKey('recommended-${page.id}'),
+                  icon: Icons.star_rounded,
+                  text: l.recommended,
+                ),
+              if (drawing != null)
+                _Tag(
+                  key: ValueKey('progress-${page.id}'),
+                  icon: Icons.brush_rounded,
+                  text: l.inProgress,
+                ),
+            ],
+          ),
+        ],
+      ],
+    );
+    final preview = Center(
+      child: DrawingPreview(page: page, drawing: drawing),
+    );
     return Semantics(
       button: true,
       label: semantics,
@@ -394,10 +403,17 @@ class _PageCard extends StatelessWidget {
             }
             return Row(
               children: [
-                SizedBox.square(dimension: box.maxWidth < 300 ? 84 : 104, child: preview),
+                SizedBox.square(
+                  dimension: box.maxWidth < 300 ? 84 : 104,
+                  child: preview,
+                ),
                 const SizedBox(width: 12),
                 Expanded(child: details),
-                const Icon(Icons.chevron_right_rounded, color: TukiColors.turquoise, size: 26),
+                const Icon(
+                  Icons.chevron_right_rounded,
+                  color: TukiColors.turquoise,
+                  size: 26,
+                ),
               ],
             );
           },
