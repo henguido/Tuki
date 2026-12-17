@@ -1,0 +1,91 @@
+name: TUKI Ajustes y exportación
+on:
+  push:
+    branches: ['qa/adultos-adaptable-20261217']
+    paths: ['.github/workflows/adultos-qa.yml']
+permissions:
+  contents: read
+concurrency:
+  group: tuki-adultos-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  quality:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: '3.47.4'
+          cache: true
+      - run: flutter pub get
+      - name: Check Dart formatting and generated translations
+        run: |
+          flutter gen-l10n
+          dart format lib/features/adults/adults_screen.dart lib/features/adults/adult_header.dart lib/features/store/adult_gate.dart lib/features/adults/export_service.dart test/support/fakes.dart lib/features/adults/export_picker_screen.dart lib/features/store/adventures_screen.dart test/adults_adaptive_test.dart test/support/adults_preview.dart
+          git diff --stat
+          git diff --unified=3
+      - run: flutter analyze
+      - name: Adult controls and exports on phones and tablets
+        if: success() || failure()
+        run: flutter test test/adults_adaptive_test.dart --reporter expanded
+      - name: Original app and adult gate checks
+        if: success() || failure()
+        run: flutter test test/app_flow_test.dart test/levels_test.dart --reporter expanded
+  regression:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: '3.47.4'
+          cache: true
+      - run: flutter pub get
+      - name: Regression suite on the exact tree
+        run: flutter test --reporter expanded
+  review:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: '3.47.4'
+          cache: true
+      - run: flutter pub get
+      - name: Render fixtures
+        run: flutter test test/support/adults_preview.dart --reporter expanded
+      - name: Save local renderings for QA
+        uses: actions/upload-artifact@v7
+        with:
+          name: TUKI-Adultos-20-capturas
+          path: build/adults-review/*.png
+          retention-days: 7
+          if-no-files-found: error
+      - name: Check the four layouts and the five states
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends imagemagick
+          cd build/adults-review
+          for screen in phone small tablet portrait; do
+            for state in settings gate picker saved adventures; do
+              file="$screen-$state.png"
+              identify -format '%f %wx%h %k colors\n' "$file"
+              test "$(identify -format '%k' "$file")" -gt 50
+            done
+            montage "$screen-settings.png" "$screen-gate.png" "$screen-picker.png" "$screen-saved.png" "$screen-adventures.png" -background '#e9ebee' -tile 5x1 -geometry '268x345+2+2' -quality 72 "$screen.jpg"
+            echo "BEGIN_PREVIEW $screen"
+            base64 -w 2048 "$screen.jpg"
+            echo "END_PREVIEW $screen"
+          done
