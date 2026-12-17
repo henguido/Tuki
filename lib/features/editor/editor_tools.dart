@@ -157,7 +157,7 @@ class _EditorToolPanelState extends State<EditorToolPanel> {
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  if (!dense) ...[
+                  if (!dense || constraints.maxHeight >= 280) ...[
                     Text(l.tools, style: tukiText(17, weight: 700)),
                     const SizedBox(height: 4),
                   ],
