@@ -592,7 +592,8 @@ class _EditorScreenState extends State<EditorScreen> {
                     const SizedBox(height: 6),
                     ConstrainedBox(
                       constraints: BoxConstraints(
-                        maxHeight: constraints.maxHeight * 0.42,
+                        maxHeight: constraints.maxHeight *
+                            (constraints.maxWidth < 360 ? 0.36 : 0.42),
                       ),
                       child: dock(
                         side: false,
