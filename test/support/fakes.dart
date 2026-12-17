@@ -171,7 +171,11 @@ class FakeExportGateway implements ExportGateway {
   }
 
   @override
-  Future<ExportResult> share(Uint8List png, String fileName, {ExportPresentation? presentation}) async {
+  Future<ExportResult> share(
+    Uint8List png,
+    String fileName, {
+    ExportPresentation? presentation,
+  }) async {
     receivedShareOrigin = presentation?.shareOrigin()?.isEmpty == false;
     calls++;
     if (next == ExportResult.done) shared.add((fileName, png));
@@ -241,9 +245,11 @@ class TestHarness {
       entitlements: await Entitlements.load(catalog: catalog, gateway: gateway),
       exportGateway: exportGateway,
       // El render real necesita reloj real; se prueba aparte.
-      exportRenderer: exportRenderer ?? (instantExportRender
-          ? (_, _) async => Uint8List.fromList([0x89, 0x50, 0x4E, 0x47])
-          : null),
+      exportRenderer:
+          exportRenderer ??
+          (instantExportRender
+              ? (_, _) async => Uint8List.fromList([0x89, 0x50, 0x4E, 0x47])
+              : null),
     );
     return TestHarness._(deps, memory, audio, exportGateway);
   }
