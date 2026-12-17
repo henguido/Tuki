@@ -41,15 +41,19 @@ class AdultsScreen extends StatelessWidget {
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: TukiLayout.contentWidth),
+            constraints: const BoxConstraints(
+              maxWidth: TukiLayout.contentWidth,
+            ),
             child: Column(
               children: [
                 AdultHeader(title: l.adultsTitle),
                 Expanded(
                   child: LayoutBuilder(
                     builder: (context, box) {
-                      final wide = box.maxWidth >= 740 &&
-                          box.maxWidth >= MediaQuery.textScalerOf(context).scale(18) * 28;
+                      final wide =
+                          box.maxWidth >= 740 &&
+                          box.maxWidth >=
+                              MediaQuery.textScalerOf(context).scale(18) * 28;
                       return SingleChildScrollView(
                         key: const PageStorageKey('adult-settings'),
                         padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
@@ -60,12 +64,16 @@ class AdultsScreen extends StatelessWidget {
                               key: const ValueKey('adult-preferences'),
                               crossAxisAlignment: CrossAxisAlignment.stretch,
                               children: [
-                                _SectionTitle(l.language, Icons.translate_rounded),
+                                _SectionTitle(
+                                  l.language,
+                                  Icons.translate_rounded,
+                                ),
                                 LayoutBuilder(
                                   builder: (context, inner) {
                                     final buttons = [
                                       for (final (code, name) in const [
-                                        ('es', 'Español'), ('en', 'English'),
+                                        ('es', 'Español'),
+                                        ('en', 'English'),
                                       ])
                                         _LanguageButton(
                                           key: ValueKey('language-$code'),
@@ -74,25 +82,41 @@ class AdultsScreen extends StatelessWidget {
                                           onTap: () => prefs.setLanguage(code),
                                         ),
                                     ];
-                                    if (inner.maxWidth < 100 + MediaQuery.textScalerOf(context).scale(19) * 9) {
+                                    if (inner.maxWidth <
+                                        100 +
+                                            MediaQuery.textScalerOf(context)
+                                                    .scale(19) *
+                                                9) {
                                       return Column(
-                                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                                        children: [buttons.first, const SizedBox(height: 8), buttons.last],
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.stretch,
+                                        children: [
+                                          buttons.first,
+                                          const SizedBox(height: 8),
+                                          buttons.last,
+                                        ],
                                       );
                                     }
-                                    return Row(children: [
-                                      Expanded(child: buttons.first),
-                                      const SizedBox(width: 10),
-                                      Expanded(child: buttons.last),
-                                    ]);
+                                    return Row(
+                                      children: [
+                                        Expanded(child: buttons.first),
+                                        const SizedBox(width: 10),
+                                        Expanded(child: buttons.last),
+                                      ],
+                                    );
                                   },
                                 ),
                                 const SizedBox(height: 22),
-                                _SectionTitle(l.suggestedAge, Icons.eco_rounded),
+                                _SectionTitle(
+                                  l.suggestedAge,
+                                  Icons.eco_rounded,
+                                ),
                                 Text(l.suggestedAgeHint, style: tukiText(16)),
                                 const SizedBox(height: 10),
                                 AgeRangeOptions(
-                                  selected: prefs.ageRangeId ?? AgeRangeOptions.noAnswer,
+                                  selected:
+                                      prefs.ageRangeId ??
+                                      AgeRangeOptions.noAnswer,
                                   onSelected: (id) => prefs.setAgeRange(
                                     id == AgeRangeOptions.noAnswer ? null : id,
                                   ),
@@ -106,27 +130,48 @@ class AdultsScreen extends StatelessWidget {
                                 _SectionTitle(l.sound, Icons.volume_up_rounded),
                                 TukiCard(
                                   padding: const EdgeInsets.all(4),
-                                  child: Column(children: [
-                                    SwitchListTile(
-                                      key: const ValueKey('switch-narration'),
-                                      title: Text(l.narration, style: tukiText(18, weight: 600)),
-                                      subtitle: Text(l.narrationHint, style: tukiText(15)),
-                                      value: prefs.narrationEnabled,
-                                      onChanged: prefs.setNarrationEnabled,
-                                    ),
-                                    const Divider(color: TukiColors.divider, height: 1,
-                                        indent: 16, endIndent: 16),
-                                    SwitchListTile(
-                                      key: const ValueKey('switch-ambience'),
-                                      title: Text(l.forestSounds, style: tukiText(18, weight: 600)),
-                                      subtitle: Text(l.forestSoundsHint, style: tukiText(15)),
-                                      value: prefs.ambienceEnabled,
-                                      onChanged: prefs.setAmbienceEnabled,
-                                    ),
-                                  ]),
+                                  child: Column(
+                                    children: [
+                                      SwitchListTile(
+                                        key: const ValueKey('switch-narration'),
+                                        title: Text(
+                                          l.narration,
+                                          style: tukiText(18, weight: 600),
+                                        ),
+                                        subtitle: Text(
+                                          l.narrationHint,
+                                          style: tukiText(15),
+                                        ),
+                                        value: prefs.narrationEnabled,
+                                        onChanged: prefs.setNarrationEnabled,
+                                      ),
+                                      const Divider(
+                                        color: TukiColors.divider,
+                                        height: 1,
+                                        indent: 16,
+                                        endIndent: 16,
+                                      ),
+                                      SwitchListTile(
+                                        key: const ValueKey('switch-ambience'),
+                                        title: Text(
+                                          l.forestSounds,
+                                          style: tukiText(18, weight: 600),
+                                        ),
+                                        subtitle: Text(
+                                          l.forestSoundsHint,
+                                          style: tukiText(15),
+                                        ),
+                                        value: prefs.ambienceEnabled,
+                                        onChanged: prefs.setAmbienceEnabled,
+                                      ),
+                                    ],
+                                  ),
                                 ),
                                 const SizedBox(height: 22),
-                                _SectionTitle(l.protectedActions, Icons.lock_outline_rounded),
+                                _SectionTitle(
+                                  l.protectedActions,
+                                  Icons.lock_outline_rounded,
+                                ),
                                 _GuardedLink(
                                   key: const ValueKey('export-open'),
                                   icon: Icons.ios_share_rounded,
@@ -161,10 +206,17 @@ class AdultsScreen extends StatelessWidget {
                             }
                             return Center(
                               child: ConstrainedBox(
-                                constraints: const BoxConstraints(maxWidth: 600),
+                                constraints: const BoxConstraints(
+                                  maxWidth: 600,
+                                ),
                                 child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                                  children: [profile, const SizedBox(height: 22), controls],
+                                  crossAxisAlignment:
+                                      CrossAxisAlignment.stretch,
+                                  children: [
+                                    profile,
+                                    const SizedBox(height: 22),
+                                    controls,
+                                  ],
                                 ),
                               ),
                             );
@@ -194,17 +246,24 @@ class _SectionTitle extends StatelessWidget {
       children: [
         Icon(icon, color: TukiColors.turquoise, size: 23),
         const SizedBox(width: 8),
-        Expanded(child: Semantics(
-          header: true,
-          child: Text(text, style: tukiText(20, weight: 700)),
-        )),
+        Expanded(
+          child: Semantics(
+            header: true,
+            child: Text(text, style: tukiText(20, weight: 700)),
+          ),
+        ),
       ],
     ),
   );
 }
 
 class _GuardedLink extends StatelessWidget {
-  const _GuardedLink({super.key, required this.label, required this.icon, required this.onTap});
+  const _GuardedLink({
+    super.key,
+    required this.label,
+    required this.icon,
+    required this.onTap,
+  });
   final String label;
   final IconData icon;
   final VoidCallback onTap;
@@ -220,12 +279,17 @@ class _GuardedLink extends StatelessWidget {
       onTap: onTap,
       child: ConstrainedBox(
         constraints: const BoxConstraints(minHeight: 40),
-        child: Row(children: [
-          Icon(icon, color: TukiColors.turquoise),
-          const SizedBox(width: 12),
-          Expanded(child: Text(label, style: tukiText(18, weight: 600))),
-          const Icon(Icons.chevron_right_rounded, color: TukiColors.turquoise),
-        ]),
+        child: Row(
+          children: [
+            Icon(icon, color: TukiColors.turquoise),
+            const SizedBox(width: 12),
+            Expanded(child: Text(label, style: tukiText(18, weight: 600))),
+            const Icon(
+              Icons.chevron_right_rounded,
+              color: TukiColors.turquoise,
+            ),
+          ],
+        ),
       ),
     ),
   );
