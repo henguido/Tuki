@@ -1,4 +1,4 @@
-name: TUKI Ajustes y exportación
+name: TUKI Ajustes y exportación adaptables
 on:
   push:
     branches: ['qa/adultos-adaptable-20261217']
@@ -6,8 +6,8 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: tuki-adultos-${{ github.ref }}
-  cancel-in-progress: true
+  group: tuki-adultos-check-${{ github.ref }}
+  cancel-in-progress: false
 jobs:
   quality:
     runs-on: ubuntu-24.04
@@ -25,9 +25,9 @@ jobs:
       - name: Check Dart formatting and generated translations
         run: |
           flutter gen-l10n
-          dart format lib/features/adults/adults_screen.dart lib/features/adults/adult_header.dart lib/features/store/adult_gate.dart lib/features/adults/export_service.dart test/support/fakes.dart lib/features/adults/export_picker_screen.dart lib/features/store/adventures_screen.dart test/adults_adaptive_test.dart test/support/adults_preview.dart
+          dart format lib/features/adults/adults_screen.dart lib/features/adults/adult_header.dart lib/features/store/adult_gate.dart lib/features/adults/export_service.dart test/support/fakes.dart lib/features/adults/export_picker_screen.dart lib/features/store/adventures_screen.dart test/adults_adaptive_test.dart test/support/adults_preview.dart tool/qa/upgrade_probe.dart
           git diff --stat
-          git diff --unified=3
+          git diff --unified=3 --exit-code
       - run: flutter analyze
       - name: Adult controls and exports on phones and tablets
         if: success() || failure()
