@@ -59,7 +59,9 @@ class _AdventuresScreenState extends State<AdventuresScreen> {
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: TukiLayout.contentWidth),
+            constraints: const BoxConstraints(
+              maxWidth: TukiLayout.contentWidth,
+            ),
             child: Column(
               children: [
                 AdultHeader(title: l.adventures),
@@ -70,9 +72,13 @@ class _AdventuresScreenState extends State<AdventuresScreen> {
                       padding: const EdgeInsets.all(16),
                       child: LayoutBuilder(
                         builder: (context, box) {
-                          final two = deps.catalog.chapters.length > 1 && box.maxWidth >= 720 &&
+                          final two =
+                              deps.catalog.chapters.length > 1 &&
+                              box.maxWidth >= 720 &&
                               MediaQuery.textScalerOf(context).scale(18) < 28;
-                          final width = two ? (box.maxWidth - 16) / 2 : box.maxWidth;
+                          final width = two
+                              ? (box.maxWidth - 16) / 2
+                              : box.maxWidth;
                           return Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
@@ -81,8 +87,15 @@ class _AdventuresScreenState extends State<AdventuresScreen> {
                                 const SizedBox(height: 8),
                                 Semantics(
                                   liveRegion: true,
-                                  child: Text(_message!, key: const ValueKey('store-message'),
-                                      style: tukiText(17, weight: 600, color: TukiColors.turquoise)),
+                                  child: Text(
+                                    _message!,
+                                    key: const ValueKey('store-message'),
+                                    style: tukiText(
+                                      17,
+                                      weight: 600,
+                                      color: TukiColors.turquoise,
+                                    ),
+                                  ),
                                 ),
                               ],
                               const SizedBox(height: 14),
@@ -96,14 +109,26 @@ class _AdventuresScreenState extends State<AdventuresScreen> {
                                       child: _ChapterRow(
                                         chapter: chapter,
                                         title: chapter.title.of(lang),
-                                        unlocked: entitlements.isUnlocked(chapter),
-                                        storeAvailable: entitlements.storeAvailable,
+                                        unlocked: entitlements.isUnlocked(
+                                          chapter,
+                                        ),
+                                        storeAvailable:
+                                            entitlements.storeAvailable,
                                         bundles: [
-                                          for (final b in entitlements.bundlesFor(chapter))
-                                            (b.productId, [
-                                              for (final id in b.chapterIds)
-                                                deps.catalog.chapterById(id)!.title.of(lang),
-                                            ].join(', ')),
+                                          for (final b
+                                              in entitlements.bundlesFor(
+                                                chapter,
+                                              ))
+                                            (
+                                              b.productId,
+                                              [
+                                                for (final id in b.chapterIds)
+                                                  deps.catalog
+                                                      .chapterById(id)!
+                                                      .title
+                                                      .of(lang),
+                                              ].join(', '),
+                                            ),
                                         ],
                                         onBuy: _buy,
                                       ),
@@ -164,9 +189,14 @@ class _ChapterRow extends StatelessWidget {
               padding: const EdgeInsets.only(bottom: 12),
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(16),
-                child: Image.asset(chapter.coverAsset, height: 160, fit: BoxFit.cover,
-                    alignment: Alignment.topCenter, excludeFromSemantics: true,
-                    errorBuilder: (_, _, _) => const SizedBox.shrink()),
+                child: Image.asset(
+                  chapter.coverAsset,
+                  height: 160,
+                  fit: BoxFit.cover,
+                  alignment: Alignment.topCenter,
+                  excludeFromSemantics: true,
+                  errorBuilder: (_, _, _) => const SizedBox.shrink(),
+                ),
               ),
             ),
           Text(title, style: tukiText(22, weight: 700)),
