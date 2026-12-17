@@ -188,6 +188,9 @@ class AppLocalizationsEn extends AppLocalizations {
       'This page changed version and can\'t be opened here. Your drawing is still saved.';
 
   @override
+  String get drawingsLoadError => 'We couldn’t load your drawings.';
+
+  @override
   String get galleryEmpty =>
       'Your drawings will show up here once you start coloring.';
 
