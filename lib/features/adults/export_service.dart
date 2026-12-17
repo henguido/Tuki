@@ -26,7 +26,11 @@ class ExportPresentation {
 /// la galería: el sistema entrega solo el destino que elige el adulto.
 abstract class ExportGateway {
   Future<ExportResult> save(Uint8List png, String fileName);
-  Future<ExportResult> share(Uint8List png, String fileName, {ExportPresentation? presentation});
+  Future<ExportResult> share(
+    Uint8List png,
+    String fileName, {
+    ExportPresentation? presentation,
+  });
 }
 
 class SystemExportGateway implements ExportGateway {
@@ -41,7 +45,11 @@ class SystemExportGateway implements ExportGateway {
   }
 
   @override
-  Future<ExportResult> share(Uint8List png, String fileName, {ExportPresentation? presentation}) async {
+  Future<ExportResult> share(
+    Uint8List png,
+    String fileName, {
+    ExportPresentation? presentation,
+  }) async {
     final dir = await getTemporaryDirectory();
     final file = File(p.join(dir.path, 'export', fileName));
     await file.parent.create(recursive: true);
@@ -122,7 +130,11 @@ class ExportService {
       final name = 'tuki-$pageId.png';
       return switch (mode) {
         ExportMode.save => await gateway.save(png, name),
-        ExportMode.share => await gateway.share(png, name, presentation: presentation),
+        ExportMode.share => await gateway.share(
+          png,
+          name,
+          presentation: presentation,
+        ),
       };
     } catch (_) {
       return ExportResult.failed;
