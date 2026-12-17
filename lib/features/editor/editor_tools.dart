@@ -5,22 +5,27 @@ import '../../l10n/app_localizations.dart';
 import 'editor_controller.dart';
 import 'palette.dart';
 
-/// Herramientas, grosor y paleta. Horizontal bajo el lienzo en teléfono;
-/// vertical en el panel lateral de tableta.
+/// A single editor dock for portrait, landscape and immersive layouts.
+/// On a bounded side rail, tools remain pinned while the palette scrolls
+/// independently. In portrait the palette wraps instead of hiding colors
+/// in a horizontally scrolling strip.
 class EditorToolPanel extends StatefulWidget {
   const EditorToolPanel({
     super.key,
     required this.controller,
     required this.vertical,
     this.starterPalette = false,
+    this.compact = false,
+    this.paletteExpanded = false,
+    this.onExpandPalette,
   });
 
   final EditorController controller;
   final bool vertical;
-
-  /// Empieza con la paleta corta y un botón «Más colores». Ninguna
-  /// herramienta ni color deja de estar disponible.
   final bool starterPalette;
+  final bool compact;
+  final bool paletteExpanded;
+  final VoidCallback? onExpandPalette;
 
   @override
   State<EditorToolPanel> createState() => _EditorToolPanelState();
@@ -30,113 +35,143 @@ class _EditorToolPanelState extends State<EditorToolPanel> {
   bool _expanded = false;
 
   EditorController get controller => widget.controller;
-  bool get vertical => widget.vertical;
 
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    return ListenableBuilder(
-      listenable: controller,
-      builder: (context, _) {
-        final tools = [
-          for (final (tool, label, icon) in [
-            (EditorTool.fill, l.toolFill, Icons.format_color_fill_rounded),
-            (EditorTool.brush, l.toolBrush, Icons.brush_rounded),
-            (EditorTool.eraser, l.toolEraser, null),
-          ])
-            _ToolButton(
-              key: ValueKey('tool-${tool.name}'),
-              label: label,
-              icon: icon,
-              selected: controller.tool == tool,
-              horizontalContent: vertical,
-              onTap: () => controller.tool = tool,
-            ),
-        ];
-        // El grosor solo aplica a pincel y borrador. Su espacio se reserva
-        // siempre para que el lienzo no salte al cambiar de herramienta.
-        final sizes = Visibility(
-          visible: controller.tool != EditorTool.fill,
-          maintainSize: true,
-          maintainAnimation: true,
-          maintainState: true,
-          child: _SizeSelector(controller: controller, stacked: vertical),
-        );
-        // Un color fuera de la paleta corta (obra retomada) la amplía.
-        final short =
-            widget.starterPalette &&
-            !_expanded &&
-            kStarterPalette.any((c) => c.rgb == controller.color);
-        final swatches = <Widget>[
-          for (final c in short ? kStarterPalette : kPalette)
-            _Swatch(
-              key: ValueKey('color-${c.rgb.toRadixString(16)}'),
-              rgb: c.rgb,
-              name: c.name(l),
-              selected: controller.color == c.rgb,
-              onTap: () => controller.color = c.rgb,
-            ),
-          if (short)
-            _MoreColors(
-              label: l.moreColors,
-              onTap: () => setState(() => _expanded = true),
-            ),
-        ];
-
-        if (vertical) {
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(l.tools, style: tukiText(18, weight: 700)),
-              const SizedBox(height: 8),
-              for (final t in tools) ...[t, const SizedBox(height: 8)],
-              sizes,
-              const SizedBox(height: 8),
-              const Divider(color: TukiColors.divider),
-              Row(
-                children: [
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final scaled = MediaQuery.textScalerOf(context).scale(16) > 23;
+        final dense = widget.compact || constraints.maxWidth < 310 || scaled;
+        return ListenableBuilder(
+          listenable: controller,
+          builder: (context, _) {
+            final tools = Row(
+              children: [
+                for (final (i, tool, label, icon) in [
+                  (0, EditorTool.fill, l.toolFill, Icons.format_color_fill_rounded),
+                  (1, EditorTool.brush, l.toolBrush, Icons.brush_rounded),
+                  (2, EditorTool.eraser, l.toolEraser, null),
+                ]) ...[
+                  if (i != 0) const SizedBox(width: 4),
                   Expanded(
-                    child: Text(l.colors, style: tukiText(18, weight: 700)),
-                  ),
-                  Flexible(
-                    child: Text(
-                      paletteName(l, controller.color),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      textAlign: TextAlign.end,
-                      style: tukiText(15, color: TukiColors.turquoise),
+                    child: _ToolButton(
+                      key: ValueKey('tool-${tool.name}'),
+                      label: label,
+                      icon: icon,
+                      selected: controller.tool == tool,
+                      compact: dense,
+                      onTap: () => controller.tool = tool,
                     ),
                   ),
                 ],
-              ),
-              const SizedBox(height: 6),
-              Wrap(spacing: 4, runSpacing: 4, children: swatches),
-            ],
-          );
-        }
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Row(
+              ],
+            );
+            final short = widget.starterPalette &&
+                !widget.paletteExpanded &&
+                !_expanded &&
+                kStarterPalette.any((c) => c.rgb == controller.color);
+            final swatches = <Widget>[
+              for (final c in short ? kStarterPalette : kPalette)
+                _Swatch(
+                  key: ValueKey('color-${c.rgb.toRadixString(16)}'),
+                  rgb: c.rgb,
+                  name: c.name(l),
+                  selected: controller.color == c.rgb,
+                  onTap: () => controller.color = c.rgb,
+                ),
+              if (short)
+                _MoreColors(
+                  label: l.moreColors,
+                  onTap: () {
+                    setState(() => _expanded = true);
+                    widget.onExpandPalette?.call();
+                  },
+                ),
+            ];
+
+            final palette = Column(
+              key: const ValueKey('editor-palette-grid'),
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                for (var i = 0; i < tools.length; i++) ...[
-                  if (i > 0) const SizedBox(width: 8),
-                  Expanded(child: tools[i]),
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        l.colors,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: tukiText(16, weight: 700),
+                      ),
+                    ),
+                    const SizedBox(width: 4),
+                    Flexible(
+                      child: Text(
+                        paletteName(l, controller.color),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        textAlign: TextAlign.end,
+                        style: tukiText(14, weight: 600, color: TukiColors.turquoise),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 2),
+                Wrap(
+                  alignment: WrapAlignment.center,
+                  spacing: 0,
+                  runSpacing: 0,
+                  children: swatches,
+                ),
+              ],
+            );
+
+            final content = Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                palette,
+                if (controller.tool != EditorTool.fill) ...[
+                  const SizedBox(height: 4),
+                  _SizeSelector(
+                    controller: controller,
+                    stacked: widget.vertical && !dense,
+                    compact: dense,
+                  ),
                 ],
               ],
-            ),
-            const SizedBox(height: 4),
-            sizes,
-            const SizedBox(height: 6),
-            SizedBox(
-              height: 52,
-              child: ListView(
-                scrollDirection: Axis.horizontal,
-                children: swatches,
-              ),
-            ),
-          ],
+            );
+
+            if (widget.vertical && constraints.hasBoundedHeight) {
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (!dense) ...[
+                    Text(l.tools, style: tukiText(17, weight: 700)),
+                    const SizedBox(height: 4),
+                  ],
+                  tools,
+                  const SizedBox(height: 6),
+                  Expanded(
+                    child: SingleChildScrollView(
+                      key: const ValueKey('editor-palette-scroll'),
+                      child: content,
+                    ),
+                  ),
+                ],
+              );
+            }
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                tools,
+                const SizedBox(height: 4),
+                content,
+              ],
+            );
+          },
         );
       },
     );
@@ -149,79 +184,74 @@ class _ToolButton extends StatelessWidget {
     required this.label,
     required this.icon,
     required this.selected,
-    required this.horizontalContent,
+    required this.compact,
     required this.onTap,
   });
 
   final String label;
-
-  /// `null` dibuja el icono propio del borrador.
   final IconData? icon;
   final bool selected;
-  final bool horizontalContent;
+  final bool compact;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final foreground = selected ? Colors.white : TukiColors.turquoise;
     final glyph = icon != null
-        ? Icon(icon, color: foreground, size: 30)
+        ? Icon(icon, color: foreground, size: 26)
         : SizedBox(
-            width: 30,
-            height: 30,
+            width: 26,
+            height: 26,
             child: CustomPaint(painter: _EraserIcon(foreground)),
           );
-    final text = Text(
-      label,
-      maxLines: 1,
-      overflow: TextOverflow.ellipsis,
-      style: tukiText(18, weight: 700, color: foreground),
-    );
     return Semantics(
       button: true,
       selected: selected,
       label: label,
       excludeSemantics: true,
-      child: Material(
-        color: selected ? TukiColors.turquoise : TukiColors.surface,
-        elevation: selected ? 3 : 1,
-        shadowColor: Colors.black26,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(20),
-          // La selección se marca con color, borde e indicador.
-          side: BorderSide(
-            color: selected ? TukiColors.ink : TukiColors.divider,
-            width: selected ? 3 : 1,
+      child: Tooltip(
+        message: label,
+        excludeFromSemantics: true,
+        child: Material(
+          color: selected ? TukiColors.turquoise : TukiColors.surface,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+            side: BorderSide(
+              color: selected ? TukiColors.ink : TukiColors.divider,
+              width: selected ? 2 : 1,
+            ),
           ),
-        ),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: onTap,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 56),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-              child: horizontalContent
-                  ? Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        glyph,
-                        const SizedBox(width: 10),
-                        Flexible(child: text),
-                        if (selected) ...[
-                          const SizedBox(width: 8),
-                          const Icon(
-                            Icons.check_circle_rounded,
-                            color: Colors.white,
-                            size: 20,
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: onTap,
+            child: SizedBox(
+              height: compact ? 52 : 64,
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      glyph,
+                      if (!compact)
+                        Flexible(
+                          child: Text(
+                            label,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: tukiText(14, weight: 700, color: foreground),
                           ),
-                        ],
-                      ],
-                    )
-                  : Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [glyph, text],
+                        ),
+                    ],
+                  ),
+                  if (selected)
+                    const Positioned(
+                      top: 3,
+                      right: 3,
+                      child: Icon(Icons.check_circle_rounded, size: 13, color: Colors.white),
                     ),
+                ],
+              ),
             ),
           ),
         ),
@@ -272,10 +302,15 @@ class _EraserIcon extends CustomPainter {
 }
 
 class _SizeSelector extends StatelessWidget {
-  const _SizeSelector({required this.controller, this.stacked = false});
+  const _SizeSelector({
+    required this.controller,
+    this.stacked = false,
+    this.compact = false,
+  });
 
   final EditorController controller;
   final bool stacked;
+  final bool compact;
 
   @override
   Widget build(BuildContext context) {
@@ -330,6 +365,9 @@ class _SizeSelector extends StatelessWidget {
       overflow: TextOverflow.ellipsis,
       style: tukiText(16, weight: 600),
     );
+    if (compact) {
+      return Row(mainAxisAlignment: MainAxisAlignment.center, children: controls);
+    }
     if (stacked) {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -370,8 +408,8 @@ class _MoreColors extends StatelessWidget {
           onTap: onTap,
           radius: 28,
           child: SizedBox(
-            width: 52,
-            height: 52,
+            width: 48,
+            height: 48,
             child: Center(
               child: Container(
                 width: 40,
@@ -412,8 +450,8 @@ class _Swatch extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final color = Color(0xFF000000 | rgb);
-    final onColor = color.computeLuminance() > 0.5
-        ? TukiColors.ink
+    final onColor = color.computeLuminance() > 0.179
+        ? Colors.black
         : Colors.white;
     return Semantics(
       button: true,
@@ -424,12 +462,12 @@ class _Swatch extends StatelessWidget {
         onTap: onTap,
         radius: 28,
         child: SizedBox(
-          width: 52,
-          height: 52,
+          width: 48,
+          height: 48,
           child: Center(
             child: Container(
-              width: selected ? 48 : 40,
-              height: selected ? 48 : 40,
+              width: selected ? 44 : 38,
+              height: selected ? 44 : 38,
               decoration: BoxDecoration(
                 color: color,
                 shape: BoxShape.circle,
