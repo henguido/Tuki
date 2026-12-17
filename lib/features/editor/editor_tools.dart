@@ -49,7 +49,12 @@ class _EditorToolPanelState extends State<EditorToolPanel> {
             final tools = Row(
               children: [
                 for (final (i, tool, label, icon) in [
-                  (0, EditorTool.fill, l.toolFill, Icons.format_color_fill_rounded),
+                  (
+                    0,
+                    EditorTool.fill,
+                    l.toolFill,
+                    Icons.format_color_fill_rounded,
+                  ),
                   (1, EditorTool.brush, l.toolBrush, Icons.brush_rounded),
                   (2, EditorTool.eraser, l.toolEraser, null),
                 ]) ...[
@@ -67,7 +72,8 @@ class _EditorToolPanelState extends State<EditorToolPanel> {
                 ],
               ],
             );
-            final short = widget.starterPalette &&
+            final short =
+                widget.starterPalette &&
                 !widget.paletteExpanded &&
                 !_expanded &&
                 kStarterPalette.any((c) => c.rgb == controller.color);
@@ -112,7 +118,11 @@ class _EditorToolPanelState extends State<EditorToolPanel> {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         textAlign: TextAlign.end,
-                        style: tukiText(14, weight: 600, color: TukiColors.turquoise),
+                        style: tukiText(
+                          14,
+                          weight: 600,
+                          color: TukiColors.turquoise,
+                        ),
                       ),
                     ),
                   ],
@@ -165,11 +175,7 @@ class _EditorToolPanelState extends State<EditorToolPanel> {
             return Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               mainAxisSize: MainAxisSize.min,
-              children: [
-                tools,
-                const SizedBox(height: 4),
-                content,
-              ],
+              children: [tools, const SizedBox(height: 4), content],
             );
           },
         );
@@ -248,7 +254,11 @@ class _ToolButton extends StatelessWidget {
                     const Positioned(
                       top: 3,
                       right: 3,
-                      child: Icon(Icons.check_circle_rounded, size: 13, color: Colors.white),
+                      child: Icon(
+                        Icons.check_circle_rounded,
+                        size: 13,
+                        color: Colors.white,
+                      ),
                     ),
                 ],
               ),
@@ -366,7 +376,10 @@ class _SizeSelector extends StatelessWidget {
       style: tukiText(16, weight: 600),
     );
     if (compact) {
-      return Row(mainAxisAlignment: MainAxisAlignment.center, children: controls);
+      return Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: controls,
+      );
     }
     if (stacked) {
       return Column(
