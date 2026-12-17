@@ -43,6 +43,7 @@ El primer cambio a filtros multilínea impidió la localización de la primera l
 La [ejecución de GitHub Actions](https://github.com/henguido/Tuki/actions/runs/50157770640) corresponde a `5ec6669f`. Después se aplicó al repositorio el formato que empleó el trabajo de análisis. Se cotejaron los siete archivos reformateados con los identificadores de contenido de ese trabajo.
 
 - Flutter analyze terminó sin incidencias.
+- El [conjunto de pruebas completo](https://github.com/henguido/Tuki/actions/runs/50157770640/job/154672178034) terminó con **322 pruebas aprobadas, cero fallos y dos omitidas**. Se omitieron la comparación por SHA-256 y la comprobación de credenciales de procedencia de las ilustraciones originales, que se guardan fuera del repositorio. Los 85 casos nuevos y A10 ya están incluidos en ese total.
 - Pasaron 85 casos de Inicio, galería, portada y selección de láminas. Ochenta corresponden a dos recorridos por diez tamaños, dos escalas y dos idiomas. Los otros cinco cubren los accesos rápidos, las áreas seguras, la navegación del editor, los fallos de lectura y las 60 obras.
 - Pasaron las cinco pruebas originales de A10. Esas pruebas también forman parte del conjunto completo.
 - Se revisaron [20 capturas de QA](https://github.com/henguido/Tuki/actions/runs/50157770640/artifacts/17163064395) en cuatro tamaños con datos simulados. El enlace de GitHub es temporal. Las instrucciones de reproducción siguen disponibles en este archivo.
