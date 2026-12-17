@@ -23,6 +23,7 @@ class TukiRoundButton extends StatelessWidget {
     return Semantics(
       button: true,
       enabled: enabled,
+      onTap: onPressed,
       label: label,
       excludeSemantics: true,
       child: Tooltip(
