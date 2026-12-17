@@ -13,6 +13,7 @@ import '../gallery/gallery_view.dart';
 import '../store/adventures_screen.dart';
 import 'catalog.dart';
 import 'cover_screen.dart';
+import 'recommendation.dart';
 
 /// Inicio: alterna entre Capítulos y Mis dibujos.
 class HomeShell extends StatefulWidget {
@@ -362,6 +363,8 @@ class _ChapterCard extends StatelessWidget {
           compact: short,
           onPressed: () => _open(context),
         ),
+        if (split && unlocked && width >= 900 && height >= 520 && chapter.pages.isNotEmpty)
+          _QuickPages(chapter: chapter),
       ],
     );
     final image = ExcludeSemantics(
@@ -422,6 +425,64 @@ class _ChapterCard extends StatelessWidget {
                   ),
                 ],
               ),
+      ),
+    );
+  }
+}
+
+/// Atajos a láminas del nivel sugerido cuando hay espacio al lado del bosque.
+class _QuickPages extends StatelessWidget {
+  const _QuickPages({required this.chapter});
+  final Chapter chapter;
+
+  @override
+  Widget build(BuildContext context) {
+    final deps = AppScope.of(context);
+    final l = AppLocalizations.of(context);
+    final lang = contentLanguage(context);
+    final recommender = PageRecommender(deps.catalog,
+        ageRangeId: deps.preferences.ageRangeId);
+    final pages = recommender.pagesFor(chapter,
+        levelId: recommender.initialFilter(chapter)).take(3);
+    void open(CatalogPage page) {
+      if (!deps.entitlements.isUnlocked(chapter)) {
+        openAdventures(context);
+        return;
+      }
+      Navigator.of(context).push(EditorScreen.route(
+          chapterId: chapter.id, pageId: page.id, origin: EditorOrigin.home));
+    }
+    return Padding(
+      padding: const EdgeInsets.only(top: 24),
+      child: Column(
+        children: [
+          Semantics(header: true, child: Text(l.choosePage,
+              style: tukiText(21, weight: 600), textAlign: TextAlign.center)),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              for (final (index, page) in pages.indexed) ...[
+                if (index > 0) const SizedBox(width: 12),
+                Expanded(
+                  child: Semantics(
+                    button: true,
+                    label: l.pageCardSemantics(page.title.of(lang), page.level.name.of(lang)),
+                    onTap: () => open(page),
+                    excludeSemantics: true,
+                    child: TukiCard(
+                      key: ValueKey('quick-${chapter.id}-${page.id}'),
+                      padding: const EdgeInsets.all(8),
+                      onTap: () => open(page),
+                      child: SizedBox(height: 104, child: Center(
+                        child: DrawingPreview(page: page),
+                      )),
+                    ),
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ],
       ),
     );
   }
