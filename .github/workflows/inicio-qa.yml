@@ -6,7 +6,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: tuki-inicio-catalogo-${{ github.ref }}
+  group: tuki-inicio-dev-${{ github.ref }}
   cancel-in-progress: true
 jobs:
   quality:
@@ -25,7 +25,7 @@ jobs:
       - name: Check Dart formatting and generated translations
         run: |
           flutter gen-l10n
-          dart format lib/app/adaptive_layout.dart lib/features/{chapters/home_shell,chapters/cover_screen,chapters/pages_screen,gallery/drawing_preview,gallery/gallery_view}.dart test/home_adaptive_test.dart test/support/home_preview.dart
+          dart format lib/app/widgets.dart lib/features/adults/age_setup.dart lib/features/adults/adults_screen.dart lib/app/adaptive_layout.dart lib/features/{chapters/home_shell,chapters/cover_screen,chapters/pages_screen,gallery/drawing_preview,gallery/gallery_view}.dart test/home_adaptive_test.dart test/support/home_preview.dart
           git diff --stat
           git diff --unified=3
       - run: flutter analyze
@@ -50,14 +50,27 @@ jobs:
       - run: flutter pub get
       - name: Render fixtures
         run: flutter test test/support/home_preview.dart --reporter expanded
-      - name: Inspect screen sizes and make reduced visual proofs
+      - name: Save local renderings for QA
+        uses: actions/upload-artifact@v7
+        with:
+          name: TUKI-Inicio-20-capturas
+          path: build/home-review/*.png
+          retention-days: 7
+          if-no-files-found: error
+      - name: Check the four layouts and the five states
         run: |
-          set -eu
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends imagemagick
           cd build/home-review
-          for file in *.png; do
-            identify -format '%f %wx%h\n' "$file"
-            convert "$file" -thumbnail '520x460>' -quality 70 "$file.jpg"
-            echo "BEGIN_PREVIEW $file"
-            base64 -w 2048 "$file.jpg"
-            echo "END_PREVIEW $file"
+          for screen in phone small tablet portrait; do
+            for state in first recent cover pages gallery; do
+              file="$screen-$state.png"
+              identify -format '%f %wx%h %k colors\n' "$file"
+              test "$(identify -format '%k' "$file")" -gt 50
+            done
+            montage "$screen-first.png" "$screen-recent.png" "$screen-cover.png" "$screen-pages.png" "$screen-gallery.png" -background '#e9ebee' -tile 5x1 -geometry '268x345+2+2' -quality 72 "$screen.jpg"
+            echo "BEGIN_PREVIEW $screen"
+            base64 -w 2048 "$screen.jpg"
+            echo "END_PREVIEW $screen"
           done
