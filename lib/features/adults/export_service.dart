@@ -1,5 +1,6 @@
 import 'dart:io';
 import 'dart:typed_data';
+import 'dart:ui' show Rect;
 
 import 'package:file_picker/file_picker.dart';
 import 'package:path/path.dart' as p;
@@ -12,13 +13,20 @@ import '../editor/drawing_document.dart';
 import '../editor/drawing_renderer.dart';
 import '../editor/page_template.dart';
 
-enum ExportResult { done, canceled, failed }
+enum ExportResult { done, canceled, failed, unconfirmed }
+
+/// Consulta la vista al presentar el diálogo, incluso si se giró durante el render.
+class ExportPresentation {
+  const ExportPresentation({required this.active, required this.shareOrigin});
+  final bool Function() active;
+  final Rect? Function() shareOrigin;
+}
 
 /// Diálogos del sistema para sacar una copia. No requieren acceso general a
 /// la galería: el sistema entrega solo el destino que elige el adulto.
 abstract class ExportGateway {
   Future<ExportResult> save(Uint8List png, String fileName);
-  Future<ExportResult> share(Uint8List png, String fileName);
+  Future<ExportResult> share(Uint8List png, String fileName, {ExportPresentation? presentation});
 }
 
 class SystemExportGateway implements ExportGateway {
@@ -33,17 +41,25 @@ class SystemExportGateway implements ExportGateway {
   }
 
   @override
-  Future<ExportResult> share(Uint8List png, String fileName) async {
+  Future<ExportResult> share(Uint8List png, String fileName, {ExportPresentation? presentation}) async {
     final dir = await getTemporaryDirectory();
     final file = File(p.join(dir.path, 'export', fileName));
     await file.parent.create(recursive: true);
     await file.writeAsBytes(png, flush: true);
+    if (presentation != null && !presentation.active()) {
+      return ExportResult.canceled;
+    }
     final result = await SharePlus.instance.share(
-      ShareParams(files: [XFile(file.path, mimeType: 'image/png')]),
+      ShareParams(
+        files: [XFile(file.path, mimeType: 'image/png')],
+        sharePositionOrigin: presentation?.shareOrigin(),
+      ),
     );
-    return result.status == ShareResultStatus.dismissed
-        ? ExportResult.canceled
-        : ExportResult.done;
+    return switch (result.status) {
+      ShareResultStatus.dismissed => ExportResult.canceled,
+      ShareResultStatus.success => ExportResult.done,
+      ShareResultStatus.unavailable => ExportResult.unconfirmed,
+    };
   }
 }
 
@@ -95,14 +111,18 @@ class ExportService {
   Future<ExportResult> export(
     String chapterId,
     String pageId,
-    ExportMode mode,
-  ) async {
+    ExportMode mode, {
+    ExportPresentation? presentation,
+  }) async {
     try {
       final png = await renderPng(chapterId, pageId);
+      if (presentation != null && !presentation.active()) {
+        return ExportResult.canceled;
+      }
       final name = 'tuki-$pageId.png';
       return switch (mode) {
         ExportMode.save => await gateway.save(png, name),
-        ExportMode.share => await gateway.share(png, name),
+        ExportMode.share => await gateway.share(png, name, presentation: presentation),
       };
     } catch (_) {
       return ExportResult.failed;
