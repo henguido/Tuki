@@ -55,6 +55,7 @@
   "loadErrorTitle": "We couldn't open this drawing",
   "loadErrorBody": "Your saved drawing was not changed. You can go back or try again.",
   "templateMissingBody": "This page changed version and can't be opened here. Your drawing is still saved.",
+  "drawingsLoadError": "We couldn’t load your drawings.",
   "galleryEmpty": "Your drawings will show up here once you start coloring.",
   "exploreChapters": "Explore chapters",
   "keepColoring": "Keep coloring",
