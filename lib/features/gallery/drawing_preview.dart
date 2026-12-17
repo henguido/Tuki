@@ -14,9 +14,11 @@ import '../editor/page_template.dart';
 class DrawingsBuilder extends StatefulWidget {
   const DrawingsBuilder({super.key, required this.builder}) : withStatus = null;
 
-  const DrawingsBuilder.withStatus({super.key, required this.withStatus}) : builder = null;
+  const DrawingsBuilder.withStatus({super.key, required this.withStatus})
+    : builder = null;
 
-  final Widget Function(BuildContext, List<StoredDrawing>?, VoidCallback?)? withStatus;
+  final Widget Function(BuildContext, List<StoredDrawing>?, VoidCallback?)?
+  withStatus;
 
   /// `drawings` es `null` mientras carga.
   final Widget Function(BuildContext context, List<StoredDrawing>? drawings)?
