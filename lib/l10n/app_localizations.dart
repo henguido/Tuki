@@ -524,6 +524,18 @@ abstract class AppLocalizations {
   /// **'Dibujos'**
   String get drawings;
 
+  /// No description provided for @protectedActions.
+  ///
+  /// In es, this message translates to:
+  /// **'Acciones protegidas'**
+  String get protectedActions;
+
+  /// No description provided for @shareUnconfirmed.
+  ///
+  /// In es, this message translates to:
+  /// **'Se abrió la opción de compartir. No se pudo confirmar el envío.'**
+  String get shareUnconfirmed;
+
   /// No description provided for @exportDrawing.
   ///
   /// In es, this message translates to:
