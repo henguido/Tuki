@@ -10,20 +10,36 @@ val flutterTarget = providers.gradleProperty("target").orNull.orEmpty()
 val isIntegrationTest =
     providers.gradleProperty("tukiIntegrationTest").orNull == "true" ||
         flutterTarget.replace('\\', '/').contains("integration_test/")
+// Explicit, unsigned QA builds only. apksigner runs separately outside Gradle.
+val qaTrack = providers.gradleProperty("tukiQaTrack").orNull
+require(qaTrack == null || qaTrack == "stable" || qaTrack == "probe") {
+    "Unknown TUKI QA track"
+}
+val isQaBuild = qaTrack != null
+val targetPath = flutterTarget.replace('\\', '/')
+val isProbe = targetPath.endsWith("tool/qa/upgrade_probe.dart")
+require((qaTrack == "probe") == isProbe) {
+    "The upgrade probe must use its own package"
+}
+if (qaTrack == "stable") {
+    require(!isIntegrationTest && targetPath.endsWith("lib/main.dart")) {
+        "Stable QA requires lib/main.dart"
+    }
+}
 val allowUnsignedRelease =
     providers.gradleProperty("tukiAllowUnsignedRelease").orNull == "true"
 val releasePropertiesFile = rootProject.file("key.properties")
 val releaseProperties = Properties().apply {
-    if (releasePropertiesFile.exists()) {
+    if (!isQaBuild && releasePropertiesFile.exists()) {
         releasePropertiesFile.inputStream().use(::load)
     }
 }
 val uploadStoreFile = releaseProperties.getProperty("storeFile")
 val uploadKeyAlias = releaseProperties.getProperty("keyAlias")
 val uploadStorePassword =
-    providers.environmentVariable("TUKI_UPLOAD_STORE_PASSWORD").orNull
+    if (isQaBuild) null else providers.environmentVariable("TUKI_UPLOAD_STORE_PASSWORD").orNull
 val uploadKeyPassword =
-    providers.environmentVariable("TUKI_UPLOAD_KEY_PASSWORD").orNull
+    if (isQaBuild) null else providers.environmentVariable("TUKI_UPLOAD_KEY_PASSWORD").orNull
 val hasReleaseSigning = listOf(
     uploadStoreFile,
     uploadKeyAlias,
@@ -33,6 +49,7 @@ val hasReleaseSigning = listOf(
 
 if (
     gradle.startParameter.taskNames.any { it.contains("Release", ignoreCase = true) } &&
+    !isQaBuild &&
     !hasReleaseSigning &&
     !allowUnsignedRelease
 ) {
@@ -99,7 +116,15 @@ android {
                 if (isIntegrationTest) "TUKI Test" else "TUKI QA"
         }
         release {
-            signingConfig = if (hasReleaseSigning) signingConfigs.getByName("release") else null
+            if (isQaBuild) {
+                applicationIdSuffix = ".qa.$qaTrack"
+                versionNameSuffix = "-qa-$qaTrack"
+                manifestPlaceholders["appLabel"] =
+                    if (qaTrack == "stable") "TUKI QA" else "TUKI Upgrade Test"
+                signingConfig = null
+            } else {
+                signingConfig = if (hasReleaseSigning) signingConfigs.getByName("release") else null
+            }
         }
     }
 }
