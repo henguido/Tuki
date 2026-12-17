@@ -71,6 +71,8 @@
   "forestSounds": "Forest sounds",
   "forestSoundsHint": "Started by hand on the cover",
   "drawings": "Drawings",
+  "protectedActions": "Protected actions",
+  "shareUnconfirmed": "The share menu opened. Sharing could not be confirmed.",
   "exportDrawing": "Export a drawing",
   "exportChoose": "Choose the drawing you want to export",
   "exportSave": "Save PNG",
