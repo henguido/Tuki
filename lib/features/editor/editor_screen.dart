@@ -340,7 +340,9 @@ class _EditorScreenState extends State<EditorScreen> {
     Widget resetButton({bool immersive = false}) => ListenableBuilder(
       listenable: controller,
       builder: (context, _) => TukiRoundButton(
-        key: ValueKey(immersive ? 'fullscreen-reset-drawing' : 'editor-reset-drawing'),
+        key: ValueKey(
+          immersive ? 'fullscreen-reset-drawing' : 'editor-reset-drawing',
+        ),
         icon: Icons.restart_alt_rounded,
         label: l.resetDrawing,
         onPressed: controller.document.isEmpty ? null : _confirmReset,
@@ -364,11 +366,7 @@ class _EditorScreenState extends State<EditorScreen> {
 
     // Expanding the beginner palette is an editor preference, not a transient
     // property of a dock that disappears during rotation or immersive mode.
-    Widget dock({
-      required bool side,
-      required bool compact,
-      Key? key,
-    }) {
+    Widget dock({required bool side, required bool compact, Key? key}) {
       final panel = EditorToolPanel(
         controller: controller,
         vertical: side,
@@ -427,11 +425,15 @@ class _EditorScreenState extends State<EditorScreen> {
         child: Scaffold(
           body: LayoutBuilder(
             builder: (context, constraints) {
-              final side = constraints.maxWidth >= 600 ||
+              final side =
+                  constraints.maxWidth >= 600 ||
                   (constraints.maxWidth >= 520 &&
                       constraints.maxWidth > constraints.maxHeight);
               final compact = constraints.maxHeight < 470;
-              final panelWidth = (constraints.maxWidth * 0.28).clamp(204.0, 312.0);
+              final panelWidth = (constraints.maxWidth * 0.28).clamp(
+                204.0,
+                312.0,
+              );
               final canvasArea = SizedBox.expand(
                 key: const ValueKey('fullscreen-canvas-area'),
                 child: canvas,
@@ -513,12 +515,16 @@ class _EditorScreenState extends State<EditorScreen> {
         body: SafeArea(
           child: LayoutBuilder(
             builder: (context, constraints) {
-              final wide = constraints.maxWidth >= 900 ||
+              final wide =
+                  constraints.maxWidth >= 900 ||
                   (constraints.maxWidth >= 520 &&
                       constraints.maxWidth > constraints.maxHeight);
               final short = constraints.maxHeight < 470;
               if (wide) {
-                final railWidth = (constraints.maxWidth * 0.28).clamp(212.0, 312.0);
+                final railWidth = (constraints.maxWidth * 0.28).clamp(
+                  212.0,
+                  312.0,
+                );
                 return Padding(
                   padding: const EdgeInsets.all(8),
                   child: Column(
@@ -527,7 +533,7 @@ class _EditorScreenState extends State<EditorScreen> {
                       actions([
                         backButton,
                         Expanded(child: titleWidget),
-                        if (funFact != null) funFact,
+                        ?funFact,
                         resetButton(),
                         fullscreenButton,
                         undoButton,
@@ -596,7 +602,7 @@ class _EditorScreenState extends State<EditorScreen> {
                     status,
                     const SizedBox(height: 4),
                     actions([
-                      if (funFact != null) funFact,
+                      ?funFact,
                       resetButton(),
                       fullscreenButton,
                       Expanded(child: nextButton),
@@ -728,7 +734,11 @@ class SaveStatusView extends StatelessWidget {
                       child: Text(
                         text,
                         key: const ValueKey('save-status'),
-                        style: tukiText(compact ? 14 : 17, weight: 600, color: color),
+                        style: tukiText(
+                          compact ? 14 : 17,
+                          weight: 600,
+                          color: color,
+                        ),
                       ),
                     ),
                   ],
