@@ -598,7 +598,13 @@ void main() {
     final vp = state().viewport!;
     expect(vp.zoom, zoom);
     expect(vp.paperRect.width / vp.paperRect.height, closeTo(1, 1e-6));
-    expect(find.text('Herramientas'), findsOneWidget, reason: 'panel lateral');
+    final sideTool = find.byKey(const ValueKey('tool-fill'));
+    expect(sideTool.hitTestable(), findsOneWidget, reason: 'panel lateral');
+    expect(
+      tester.getRect(sideTool).left,
+      greaterThan(tester.getRect(canvas).right),
+      reason: 'la herramienta sigue accesible a la derecha tras rotar',
+    );
 
     await tester.tap(find.byKey(const ValueKey('reset-zoom')));
     await tester.pumpAndSettle();
