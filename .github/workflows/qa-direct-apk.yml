@@ -1,0 +1,74 @@
+name: TUKI signed direct-install QA
+on:
+  push:
+    branches: ['qa/direct-apk-20261217']
+    paths: ['.github/workflows/qa-direct-apk.yml']
+permissions:
+  contents: read
+jobs:
+  signed-qa:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: '3.47.4'
+          cache: true
+      - name: Prepare separate installable QA identity
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path('android/app/build.gradle.kts')
+          s = p.read_text()
+          for before, after in [
+              ('applicationId = "dev.tukiapp.tuki_little_adventures"', 'applicationId = "dev.tukiapp.tuki_little_adventures.qa.direct"'),
+              ('manifestPlaceholders["appLabel"] = "TUKI"', 'manifestPlaceholders["appLabel"] = "TUKI QA Directa"'),
+          ]:
+              assert s.count(before) == 1, before
+              s = s.replace(before, after)
+          p.write_text(s)
+          PY
+      - name: Resolve dependencies
+        run: flutter pub get
+      - name: Build and sign private-key QA release APK
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          export TUKI_UPLOAD_STORE_PASSWORD="$(openssl rand -hex 24)"
+          export TUKI_UPLOAD_KEY_PASSWORD="$TUKI_UPLOAD_STORE_PASSWORD"
+          echo "::add-mask::$TUKI_UPLOAD_STORE_PASSWORD"
+          KEY="$RUNNER_TEMP/tuki-qa-direct.p12"
+          trap 'rm -f "$KEY" android/key.properties' EXIT
+          keytool -genkeypair -noprompt -storetype PKCS12 -keystore "$KEY" -storepass:env TUKI_UPLOAD_STORE_PASSWORD -keypass:env TUKI_UPLOAD_KEY_PASSWORD -alias tuki-qa-direct -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=TUKI QA Directa"
+          printf 'storeFile=%s\nkeyAlias=tuki-qa-direct\n' "$KEY" > android/key.properties
+          flutter build apk --release
+          mkdir -p dist
+          cp build/app/outputs/flutter-apk/app-release.apk dist/TUKI-QA-Directa.apk
+      - name: Verify APK signature, package, SDK and manifest
+        shell: bash
+        run: |
+          set -euo pipefail
+          APKSIGNER="$(find "$ANDROID_HOME/build-tools" -mindepth 2 -maxdepth 2 -name apksigner -type f | sort -V | tail -1)"
+          AAPT="$(dirname "$APKSIGNER")/aapt"
+          "$APKSIGNER" verify --verbose --print-certs dist/TUKI-QA-Directa.apk
+          "$AAPT" dump badging dist/TUKI-QA-Directa.apk > "$RUNNER_TEMP/tuki-badging.txt"
+          cat "$RUNNER_TEMP/tuki-badging.txt"
+          grep -F "package: name='dev.tukiapp.tuki_little_adventures.qa.direct'" "$RUNNER_TEMP/tuki-badging.txt"
+          "$AAPT" dump xmltree dist/TUKI-QA-Directa.apk AndroidManifest.xml > "$RUNNER_TEMP/tuki-manifest.txt"
+          if grep -E 'android:(testOnly|debuggable).*0xffffffff' "$RUNNER_TEMP/tuki-manifest.txt"; then
+            echo 'ERROR: APK is a test-only or debuggable build'
+            exit 1
+          fi
+          sha256sum dist/TUKI-QA-Directa.apk
+      - name: Upload direct APK without ZIP
+        uses: actions/upload-artifact@v7
+        with:
+          path: dist/TUKI-QA-Directa.apk
+          archive: false
+          retention-days: 14
+          if-no-files-found: error
