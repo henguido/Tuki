@@ -140,15 +140,15 @@ class _CoverScreenState extends State<CoverScreen> with WidgetsBindingObserver {
               constraints: const BoxConstraints(maxWidth: TukiLayout.contentWidth),
               child: LayoutBuilder(
                 builder: (context, box) {
-                  final split = TukiLayout.split(box);
+                  final split = TukiLayout.split(context, box);
                   final pad = box.maxHeight < 480 ? 10.0 : 16.0;
                   final height = (box.maxHeight - pad * 2).clamp(120.0, 1150.0);
                   final width = box.maxWidth - pad * 2;
-                  final artHeight = (height - 335).clamp(144.0, width * 1.25 + 1);
+                  final artHeight = (height - 335).clamp(144.0, (width * 1.25 + 1).clamp(144.0, double.infinity));
                   return SingleChildScrollView(
                     padding: EdgeInsets.all(pad),
                     child: ConstrainedBox(
-                      constraints: BoxConstraints(minHeight: height),
+                      constraints: BoxConstraints(minHeight: (box.maxHeight - pad * 2).clamp(0.0, double.infinity)),
                       child: split
                           ? Row(
                               children: [
