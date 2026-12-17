@@ -1,7 +1,10 @@
 #!/usr/bin/env bash
 # Solo se ejecuta en un emulador desechable, nunca en dispositivos del usuario.
 set -euo pipefail
-test "$(adb shell getprop ro.kernel.qemu | tr -d '\r')" = 1
+case "$(adb get-serialno)" in
+  emulator-*) ;;
+  *) echo "Expected an Android emulator" >&2; exit 1 ;;
+esac
 id=dev.tukiapp.tuki_little_adventures.qa.probe
 activity=dev.tukiapp.tuki_little_adventures.MainActivity
 adb shell getprop ro.build.version.sdk
