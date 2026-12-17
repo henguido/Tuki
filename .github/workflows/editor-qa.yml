@@ -19,12 +19,12 @@ jobs:
       - run: flutter pub get
       - name: Format edited Dart files
         run: |
-          dart format lib/features/editor/editor_screen.dart lib/features/editor/editor_tools.dart test/editor_redesign_test.dart
+          dart format lib/features/editor/editor_screen.dart lib/features/editor/editor_tools.dart test/editor_redesign_test.dart test/app_flow_test.dart
           git diff --stat
           git diff -- lib/features/editor/editor_screen.dart lib/features/editor/editor_tools.dart test/editor_redesign_test.dart
       - name: Analyze entire project
         run: flutter analyze
-      - name: Focused editor regression tests
+      - name: Focused editor and geometry regression tests
         run: flutter test test/editor_redesign_test.dart test/app_flow_test.dart test/levels_test.dart --reporter expanded
       - name: Full project suite
         run: flutter test --reporter expanded
@@ -40,7 +40,7 @@ jobs:
           flutter-version: '3.47.4'
           cache: true
       - run: flutter pub get
-      - run: dart format lib/features/editor/editor_screen.dart lib/features/editor/editor_tools.dart test/editor_redesign_test.dart
+      - run: dart format lib/features/editor/editor_screen.dart lib/features/editor/editor_tools.dart test/editor_redesign_test.dart test/app_flow_test.dart
       - name: Build signed isolated editor QA release
         shell: bash
         run: |
