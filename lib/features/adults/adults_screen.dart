@@ -255,6 +255,7 @@ class _LanguageButton extends StatelessWidget {
     return Semantics(
       button: true,
       selected: selected,
+      onTap: onTap,
       label: name,
       excludeSemantics: true,
       child: Material(
