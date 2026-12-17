@@ -109,6 +109,8 @@
   "forestSounds": "Sonidos del bosque",
   "forestSoundsHint": "Activación manual en la portada",
   "drawings": "Dibujos",
+  "protectedActions": "Acciones protegidas",
+  "shareUnconfirmed": "Se abrió la opción de compartir. No se pudo confirmar el envío.",
   "exportDrawing": "Exportar un dibujo",
   "exportChoose": "Elige el dibujo que quieres exportar",
   "exportSave": "Guardar PNG",
