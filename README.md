@@ -1,9 +1,11 @@
 # TUKI — Little Adventures
 
 Guía ilustrada bilingüe (español / inglés) para colorear la naturaleza de Costa Rica.
-Capítulo **El bosque nuboso** con tres láminas editables (La rana en la hoja, El quetzal, El sendero del bosque) de las 15 previstas, clasificadas por dificultad y edad sugerida, con curiosidades, narración, ambiente y exportación a PNG. Todo funciona sin red.
+Capítulo **El bosque nuboso** con 60 láminas editables (15 temas × cuatro niveles), clasificadas por dificultad y edad sugerida, con curiosidades bilingües, narración introductoria, ambiente y exportación a PNG. El recorrido de coloreado funciona sin red.
 
-Estado: **desarrollo y QA local**. Publicación, compras, cuentas, analítica y servicios en línea pertenecen a otra etapa.
+Estado: **desarrollo y QA**. Publicación, compras, cuentas, analítica y servicios en línea pertenecen a otra etapa.
+
+**Seguimiento vigente:** [Plan maestro de TUKI](docs/PLAN_MAESTRO_TUKI.md) y [QA Editor V2](docs/EDITOR_REDESIGN_QA.md). Los resultados históricos de aceptación y las instrucciones antiguas de APK que siguen debajo no sustituyen el estado de la última candidata. No desinstalar una app con dibujos para resolver una actualización de firma.
 
 - Niveles, edades, inventario de las 15 láminas, monetización futura y contenido: [docs/NIVELES.md](docs/NIVELES.md)
 - **Las 60 láminas** (conversión, matriz de aprobación, cambios por ilustración y pendientes): [docs/laminas/INFORME.md](docs/laminas/INFORME.md)
@@ -27,7 +29,7 @@ Necesitas un teléfono Android 7 o posterior y el archivo `app-debug.apk` (se ge
 2. Abre **TUKI**. La primera vez aparece **¿Para qué edad buscas aventuras?**: elige un rango y **Continuar**, o toca **Omitir**. No pide ningún dato del niño. Después debes ver «TUKI — Little Adventures», la tarjeta *El bosque nuboso* y el botón **Explorar**. No debe aparecer «Continuar mi dibujo».
 3. Toca **Mis dibujos**: mensaje de galería vacía y botón **Explorar capítulos**. Tócalo.
 4. Toca **Explorar**. En la portada toca **Escuchar** (suena la narración y el botón dice «Pausar») y **Sonidos** (ambiente del bosque; baja de volumen mientras habla la voz y vuelve a subir cuando termina).
-5. Toca **Colorear**. El audio se detiene y aparece **Elige una lámina** con los filtros **Todas | Fácil | Medio | Detallado | Avanzado**. Si elegiste una edad, su filtro llega seleccionado; toca **Todas** para ver las tres láminas, con nivel (hojas), edad sugerida y la marca **Sugerida**. **Avanzado** avisa de que aún no hay láminas. Cualquier lámina se puede abrir.
+5. Toca **Colorear**. El audio se detiene y aparece **Elige una lámina** con los filtros **Todas | Fácil | Medio | Detallado | Avanzado**. Si elegiste una edad, su filtro llega seleccionado; toca **Todas** para ver las 60 láminas, con nivel (hojas), edad sugerida y la marca **Sugerida**. Los cuatro niveles tienen láminas disponibles. Cualquier lámina se puede abrir.
 6. Abre **La rana en la hoja**. Es una lámina fácil: empieza con seis colores y el botón **+** muestra el resto. Con **Rellenar**, elige un color y toca el cuerpo y luego la hoja: solo cambia la zona tocada. La bombilla abre la **curiosidad** de la lámina (solo texto: aún no hay narración).
 7. Elige **Pincel** y dibuja encima. Cambia a **Rellenar** y cambia el color del cuerpo: el trazo sigue ahí.
 8. Elige **Borrador** y borra parte del trazo. Toca **Deshacer** varias veces: cada toque revierte una acción.
