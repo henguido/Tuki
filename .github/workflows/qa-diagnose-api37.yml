@@ -1,0 +1,76 @@
+name: Android 17 APK installer error diagnostics
+on:
+  push:
+    branches: ['qa/direct-apk-20261217']
+    paths: ['.github/workflows/qa-diagnose-api37.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  android17:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          artifact-ids: '17149346790'
+          run-id: '50122688437'
+          github-token: ${{ github.token }}
+          path: downloaded
+      - name: Prepare exact artifact and installer diagnostics
+        shell: bash
+        run: |
+          set -euo pipefail
+          APK="$(find downloaded -type f -name '*.apk' -print -quit)"
+          echo "66d8ea5feafdaf400fb41bedc97bd43b52323d9bbae1e3bb46ef4b94611780c9  $APK" | sha256sum -c
+          cp "$APK" "$RUNNER_TEMP/tuki-original.apk"
+          cat > "$RUNNER_TEMP/tuki-install.sh" <<'SH'
+          set -u
+          PKG=dev.tukiapp.tuki_little_adventures.qa.direct
+          APK="$RUNNER_TEMP/tuki-original.apk"
+          adb version
+          adb shell getprop ro.build.version.sdk
+          adb shell getprop sys.boot_completed
+          adb shell df -h /data
+          adb shell cat /proc/meminfo | head -5
+          adb shell service check package
+          sleep 20
+          adb logcat -c
+          echo '=== STREAMING INSTALL ==='
+          adb install --no-incremental "$APK" 2>&1
+          rc=$?
+          echo "STREAMING_RC=$rc"
+          if [ "$rc" != 0 ]; then
+            adb shell service check package
+            adb shell pm list packages | head -10
+            adb push "$APK" /data/local/tmp/tuki-original.apk
+            echo '=== DIRECT PACKAGE MANAGER INSTALL ==='
+            adb shell pm install -r /data/local/tmp/tuki-original.apk 2>&1
+            rc=$?
+            echo "PM_RC=$rc"
+          fi
+          echo '=== INSTALLER LOGCAT ==='
+          adb logcat -d -v threadtime | grep -Ei "PackageManager|PackageInstaller|PackageParser|InstallPackage|installd|Failed to|FATAL EXCEPTION|AndroidRuntime|INSTALL_FAILED|INSTALL_PARSE|SecurityException|system_server" | tail -300 || true
+          if [ "$rc" != 0 ]; then exit "$rc"; fi
+          adb shell pm path "$PKG" || exit 1
+          adb shell am start -W -n "$PKG/dev.tukiapp.tuki_little_adventures.MainActivity" || exit 1
+          sleep 10
+          adb shell pidof "$PKG"
+          SH
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Capture installer result on Android 17
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: '37.0'
+          target: google_apis
+          arch: x86_64
+          profile: pixel_7
+          ram-size: 6144M
+          disk-size: 4096M
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
+          disable-animations: true
+          script: bash "$RUNNER_TEMP/tuki-install.sh"
