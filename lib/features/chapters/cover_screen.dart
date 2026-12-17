@@ -102,7 +102,13 @@ class _CoverScreenState extends State<CoverScreen> with WidgetsBindingObserver {
         excludeFromSemantics: true,
         errorBuilder: (_, _, _) => const ColoredBox(
           color: TukiColors.selectedTint,
-          child: Center(child: Icon(Icons.forest_rounded, size: 64, color: TukiColors.turquoise)),
+          child: Center(
+            child: Icon(
+              Icons.forest_rounded,
+              size: 64,
+              color: TukiColors.turquoise,
+            ),
+          ),
         ),
       ),
     );
@@ -117,8 +123,11 @@ class _CoverScreenState extends State<CoverScreen> with WidgetsBindingObserver {
         Expanded(
           child: Semantics(
             header: true,
-            child: Text(title, key: const ValueKey('cover-title'),
-                style: tukiText(26, weight: 700, height: 1.1)),
+            child: Text(
+              title,
+              key: const ValueKey('cover-title'),
+              style: tukiText(26, weight: 700, height: 1.1),
+            ),
           ),
         ),
       ],
@@ -137,24 +146,37 @@ class _CoverScreenState extends State<CoverScreen> with WidgetsBindingObserver {
         body: SafeArea(
           child: Center(
             child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: TukiLayout.contentWidth),
+              constraints: const BoxConstraints(
+                maxWidth: TukiLayout.contentWidth,
+              ),
               child: LayoutBuilder(
                 builder: (context, box) {
                   final split = TukiLayout.split(context, box);
                   final pad = box.maxHeight < 480 ? 10.0 : 16.0;
                   final height = (box.maxHeight - pad * 2).clamp(120.0, 1150.0);
                   final width = box.maxWidth - pad * 2;
-                  final artHeight = (height - 335).clamp(144.0, (width * 1.25 + 1).clamp(144.0, double.infinity));
+                  final artHeight = (height - 335).clamp(
+                    144.0,
+                    (width * 1.25 + 1).clamp(144.0, double.infinity),
+                  );
                   return SingleChildScrollView(
                     padding: EdgeInsets.all(pad),
                     child: ConstrainedBox(
-                      constraints: BoxConstraints(minHeight: (box.maxHeight - pad * 2).clamp(0.0, double.infinity)),
+                      constraints: BoxConstraints(
+                        minHeight: (box.maxHeight - pad * 2).clamp(
+                          0.0,
+                          double.infinity,
+                        ),
+                      ),
                       child: split
                           ? Row(
                               children: [
                                 SizedBox(
                                   height: height.clamp(120.0, width * 0.62),
-                                  width: (height * 0.8).clamp(width * 0.35, width * 0.5),
+                                  width: (height * 0.8).clamp(
+                                    width * 0.35,
+                                    width * 0.5,
+                                  ),
                                   child: image,
                                 ),
                                 SizedBox(width: pad),
@@ -238,27 +260,29 @@ class _Panel extends StatelessWidget {
             listenable: Listenable.merge([audio, prefs]),
             builder: (context, _) => LayoutBuilder(
               builder: (context, box) {
-                final stack = box.maxWidth < 190 + MediaQuery.textScalerOf(context).scale(19) * 7;
+                final stack =
+                    box.maxWidth <
+                    190 + MediaQuery.textScalerOf(context).scale(19) * 7;
                 final narration = _AudioButton(
-                    key: const ValueKey('audio-narration'),
-                    status: audio.narrationStatus,
-                    enabled: prefs.narrationEnabled,
-                    idleLabel: l.listen,
-                    activeLabel: l.pauseNarration,
-                    idleIcon: Icons.volume_up_rounded,
-                    semantics: l.narrationSemantics,
-                    onPressed: audio.toggleNarration,
-                  );
+                  key: const ValueKey('audio-narration'),
+                  status: audio.narrationStatus,
+                  enabled: prefs.narrationEnabled,
+                  idleLabel: l.listen,
+                  activeLabel: l.pauseNarration,
+                  idleIcon: Icons.volume_up_rounded,
+                  semantics: l.narrationSemantics,
+                  onPressed: audio.toggleNarration,
+                );
                 final ambience = _AudioButton(
-                    key: const ValueKey('audio-ambience'),
-                    status: audio.ambienceStatus,
-                    enabled: prefs.ambienceEnabled,
-                    idleLabel: l.sounds,
-                    activeLabel: l.pauseSounds,
-                    idleIcon: Icons.music_note_rounded,
-                    semantics: l.ambienceSemantics,
-                    onPressed: audio.toggleAmbience,
-                  );
+                  key: const ValueKey('audio-ambience'),
+                  status: audio.ambienceStatus,
+                  enabled: prefs.ambienceEnabled,
+                  idleLabel: l.sounds,
+                  activeLabel: l.pauseSounds,
+                  idleIcon: Icons.music_note_rounded,
+                  semantics: l.ambienceSemantics,
+                  onPressed: audio.toggleAmbience,
+                );
                 if (stack) {
                   return Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -267,8 +291,11 @@ class _Panel extends StatelessWidget {
                 }
                 return Row(
                   crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [Expanded(child: narration), const SizedBox(width: 10),
-                    Expanded(child: ambience)],
+                  children: [
+                    Expanded(child: narration),
+                    const SizedBox(width: 10),
+                    Expanded(child: ambience),
+                  ],
                 );
               },
             ),
@@ -349,10 +376,7 @@ class _AudioButton extends StatelessWidget {
             child: ConstrainedBox(
               constraints: const BoxConstraints(minHeight: 52),
               child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 8,
-                  vertical: 8,
-                ),
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   mainAxisAlignment: MainAxisAlignment.center,
