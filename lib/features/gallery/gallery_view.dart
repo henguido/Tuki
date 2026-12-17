@@ -12,8 +12,12 @@ import 'drawing_preview.dart';
 
 /// Mis dibujos: obras guardadas, ordenadas por última edición.
 class GalleryView extends StatelessWidget {
-  const GalleryView({super.key, required this.onExploreChapters,
-      required this.drawings, required this.retry});
+  const GalleryView({
+    super.key,
+    required this.onExploreChapters,
+    required this.drawings,
+    required this.retry,
+  });
 
   final VoidCallback onExploreChapters;
   final List<StoredDrawing>? drawings;
@@ -47,7 +51,8 @@ class GalleryView extends StatelessWidget {
               TukiCardRows(
                 count: items.length,
                 columns: TukiLayout.columns(context, box.maxWidth),
-                itemBuilder: (context, index) => _DrawingCard(drawing: items[index]),
+                itemBuilder: (context, index) =>
+                    _DrawingCard(drawing: items[index]),
               )
             else if (retry == null)
               SliverFillRemaining(
@@ -122,12 +127,12 @@ class _DrawingCard extends StatelessWidget {
         return;
       }
       Navigator.of(context).push(
-      EditorScreen.route(
-        chapterId: drawing.chapterId,
-        pageId: drawing.pageId,
-        origin: EditorOrigin.gallery,
-      ),
-    );
+        EditorScreen.route(
+          chapterId: drawing.chapterId,
+          pageId: drawing.pageId,
+          origin: EditorOrigin.gallery,
+        ),
+      );
     }
 
     return TukiCard(
