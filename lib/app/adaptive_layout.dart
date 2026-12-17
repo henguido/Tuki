@@ -8,8 +8,13 @@ abstract final class TukiLayout {
   static const cardGap = 14.0;
   static const cardRadius = 28.0;
 
-  static bool split(BoxConstraints space) =>
-      space.maxWidth >= 520 && space.maxWidth > space.maxHeight;
+  static bool split(BuildContext context, BoxConstraints space) {
+    // El ancho de lectura está acotado incluso en una tablet grande.
+    final width = space.maxWidth >= contentWidth
+        ? MediaQuery.sizeOf(context).width
+        : space.maxWidth;
+    return space.maxWidth >= 520 && width > space.maxHeight;
+  }
 
   static int columns(BuildContext context, double width) {
     final scale = MediaQuery.textScalerOf(context).scale(18) / 18;
