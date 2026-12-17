@@ -130,10 +130,33 @@ try {
     if ($LASTEXITCODE -ne 0) { throw 'Fallo la firma.' }
     $env:TUKI_SIGN_SESSION = $null
     $verified = & $signer verify --verbose --print-certs $signed
-    if ($LASTEXITCODE -ne 0 -or !($verified -match "^Signer #1 certificate SHA-256 digest: $digest$")) {
-        throw 'No coincide la firma de la APK.'
+    if ($LASTEXITCODE -ne 0) { throw 'Android rechazo la firma de la APK.' }
+    # El prefijo cambia entre Build Tools (Signer #1, V2 Signer:, V3 Signer:).
+    # Cada esquema debe corresponder al mismo certificado del almacen local.
+    $verified | Where-Object { $_ -match '^Verified using|^Number of signers:|certificate SHA-256 digest:' }
+    $certificates = @($verified | Where-Object { $_ -match 'certificate SHA-256 digest:' })
+    if (!$certificates.Count) { throw 'No se encontro el certificado de la APK.' }
+    foreach ($line in $certificates) {
+        if ($line -notmatch 'certificate SHA-256 digest:\s*([a-f0-9]{64})\s*
+    & $align -c -P 16 4 $signed
+    if ($LASTEXITCODE -ne 0) { throw 'Alineacion final incorrecta.' }
+    $null = New-Item -ItemType Directory -Path $outDir -Force
+    Set-Content -LiteralPath $last -Value $BuildNumber -Encoding Ascii -NoNewline
+    if ($Initialize) { [IO.Directory]::Move($staging, $identity) }
+    [IO.File]::Copy($signed, $apk, $false)
+    Write-Output "APK verificada: $apk"
+    Write-Output ("SHA-256: " + (Get-FileHash -Path $apk -Algorithm SHA256).Hash)
+} finally {
+    $env:TUKI_SIGN_SESSION = $previousPass
+    $env:ORG_GRADLE_PROJECT_tukiQaTrack = $previousTrack
+    Pop-Location
+    if ($Initialize -and (Test-Path -LiteralPath $staging)) { Remove-Item -LiteralPath $staging -Recurse -Force }
+    if (Test-Path -LiteralPath $temp) { Remove-Item -LiteralPath $temp -Recurse -Force }
+}
+ -or $Matches[1] -ne $digest) {
+            throw 'No coincide el certificado de la APK con la identidad QA.'
+        }
     }
-    $verified | Where-Object { $_ -match '^Verified using|^Signer #1 certificate SHA-256' }
     & $align -c -P 16 4 $signed
     if ($LASTEXITCODE -ne 0) { throw 'Alineacion final incorrecta.' }
     $null = New-Item -ItemType Directory -Path $outDir -Force
