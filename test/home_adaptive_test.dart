@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tuki_little_adventures/data/local/drawings_repository.dart';
 import 'package:tuki_little_adventures/features/chapters/cover_screen.dart';
+import 'package:tuki_little_adventures/features/chapters/pages_screen.dart';
 import 'package:tuki_little_adventures/features/editor/drawing_document.dart';
 import 'package:tuki_little_adventures/features/editor/editor_screen.dart';
 
@@ -48,6 +49,56 @@ void main() {
   for (final size in sizes) {
     for (final scale in [1.0, 2.0]) {
       for (final lang in ['es', 'en']) {
+        testWidgets('Portada y catálogo $size, texto $scale, $lang', (tester) async {
+          final h = await TestHarness.create(
+            deviceLanguage: lang,
+            assets: preloadedAssets(realCatalog: true),
+          );
+          await pumpApp(tester, h, size: size, textScale: scale);
+          await _reach(tester, 'explore-$chapter');
+          await tester.tap(_key('explore-$chapter'));
+          await tester.pumpAndSettle();
+          expect(tester.takeException(), isNull);
+          final art = tester.getRect(_key('cover-art'));
+          expect(art.overlaps(tester.getRect(_key('cover-title'))), isFalse);
+          expect(art.overlaps(tester.getRect(_key('cover-intro'))), isFalse);
+          await _reach(tester, 'audio-narration');
+          await tester.tap(_key('audio-narration'));
+          await tester.pumpAndSettle();
+          expect(h.audio.narration.playing, isTrue);
+          await _reach(tester, 'audio-ambience');
+          await _reach(tester, 'cover-color');
+          await tester.tap(_key('cover-color'));
+          await tester.pumpAndSettle();
+          expect(find.byType(PagesScreen), findsOneWidget);
+          expect(h.audio.narration.playing, isFalse);
+          expect(tester.takeException(), isNull);
+          await _reach(tester, 'filter-advanced');
+          await tester.tap(_key('filter-advanced'));
+          await tester.pumpAndSettle();
+          final pages = h.deps.catalog.chapters.first.pages
+              .where((p) => p.level.id == 'advanced').toList();
+          expect(pages, hasLength(15));
+          final first = _key('page-${pages[0].id}');
+          await tester.scrollUntilVisible(first, 140,
+              scrollable: find.byType(Scrollable).first);
+          await tester.pumpAndSettle();
+          if (scale == 1 && size.width >= 800) {
+            final second = _key('page-${pages[1].id}');
+            expect(tester.getRect(first).top, tester.getRect(second).top);
+            expect(tester.getRect(first).right, lessThan(tester.getRect(second).left));
+          }
+          tester.view.physicalSize = Size(size.height, size.width);
+          await tester.pumpAndSettle();
+          await tester.drag(find.byType(CustomScrollView), const Offset(0, 1400));
+          await tester.pumpAndSettle();
+          final filter = _key('filter-advanced');
+          await _reach(tester, 'filter-advanced');
+          expect(tester.widget<Semantics>(find.descendant(
+              of: filter, matching: find.byType(Semantics)).first).properties.selected, isTrue);
+          expect(h.drawings.rows, isEmpty);
+          expect(tester.takeException(), isNull);
+        });
         testWidgets('Inicio $size, texto $scale, $lang', (tester) async {
           final h = await TestHarness.create(deviceLanguage: lang);
           await pumpApp(tester, h, size: size, textScale: scale);
