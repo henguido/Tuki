@@ -428,6 +428,12 @@ abstract class AppLocalizations {
   /// **'Esta lámina cambió de versión y no se puede abrir aquí. Tu dibujo sigue guardado.'**
   String get templateMissingBody;
 
+  /// No description provided for @drawingsLoadError.
+  ///
+  /// In es, this message translates to:
+  /// **'No pudimos cargar tus dibujos.'**
+  String get drawingsLoadError;
+
   /// No description provided for @galleryEmpty.
   ///
   /// In es, this message translates to:
