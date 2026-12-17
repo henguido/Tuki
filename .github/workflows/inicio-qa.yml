@@ -1,0 +1,37 @@
+name: TUKI Inicio y navegación
+on:
+  push:
+    branches: ['qa/inicio-adaptable-20261217']
+    paths: ['.github/workflows/inicio-qa.yml']
+permissions:
+  contents: read
+concurrency:
+  group: tuki-inicio-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  quality:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: '3.47.4'
+          cache: true
+      - run: flutter pub get
+      - name: Check Dart formatting and generated translations
+        run: |
+          flutter gen-l10n
+          dart format lib/app/adaptive_layout.dart lib/features/{chapters/home_shell,gallery/drawing_preview,gallery/gallery_view}.dart test/home_adaptive_test.dart
+          git diff --stat
+          git diff --unified=3
+      - run: flutter analyze
+      - name: Home and library on phones and tablets
+        if: success() || failure()
+        run: flutter test test/home_adaptive_test.dart --reporter expanded
+      - name: Regression suite
+        if: success() || failure()
+        run: flutter test --reporter expanded
