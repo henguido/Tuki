@@ -80,15 +80,17 @@ void main() {
       final pages = h.deps.catalog.chapters.first.pages;
       for (final (i, page) in pages.take(4).indexed) {
         final template = await h.deps.catalogRepository.loadTemplate(page);
-        await h.drawings.save(DrawingSnapshot(
-          drawingId: page.id,
-          chapterId: chapter,
-          pageId: page.id,
-          templateRevision: template.revision,
-          saveRevision: 1,
-          document: DrawingDocument.empty,
-          updatedAt: DateTime.utc(2026,12,1,10,i),
-        ));
+        await h.drawings.save(
+          DrawingSnapshot(
+            drawingId: page.id,
+            chapterId: chapter,
+            pageId: page.id,
+            templateRevision: template.revision,
+            saveRevision: 1,
+            document: DrawingDocument.empty,
+            updatedAt: DateTime.utc(2026, 12, 1, 10, i),
+          ),
+        );
       }
       await tester.pumpAndSettle();
       await tap('settings');
