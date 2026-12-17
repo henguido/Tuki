@@ -17,9 +17,9 @@ import 'fakes.dart';
 void main() {
   setUpAll(() async {
     await loadFonts();
-    await (FontLoader('MaterialIcons')..addFont(
-      rootBundle.load('fonts/MaterialIcons-Regular.otf'),
-    )).load();
+    await (FontLoader(
+      'MaterialIcons',
+    )..addFont(rootBundle.load('fonts/MaterialIcons-Regular.otf'))).load();
   });
 
   for (final (screen, size) in [
@@ -29,11 +29,20 @@ void main() {
     ('portrait', const Size(800, 1280)),
   ]) {
     testWidgets('Visual review $screen', (tester) async {
-      final h = await TestHarness.create(assets: preloadedAssets(realCatalog: true));
+      final h = await TestHarness.create(
+        assets: preloadedAssets(realCatalog: true),
+      );
       final boundary = GlobalKey();
-      tester.view..physicalSize = size..devicePixelRatio = 1;
+      tester.view
+        ..physicalSize = size
+        ..devicePixelRatio = 1;
       addTearDown(tester.view.reset);
-      await tester.pumpWidget(RepaintBoundary(key: boundary, child: TukiApp(deps: h.deps)));
+      await tester.pumpWidget(
+        RepaintBoundary(
+          key: boundary,
+          child: TukiApp(deps: h.deps),
+        ),
+      );
       await tester.pumpAndSettle();
       Future<void> capture(String state) async {
         // El decodificador de imágenes del motor termina en tiempo real.
@@ -46,7 +55,9 @@ void main() {
         });
         await tester.pumpAndSettle();
         await tester.runAsync(() async {
-          final view = boundary.currentContext!.findRenderObject()! as RenderRepaintBoundary;
+          final view =
+              boundary.currentContext!.findRenderObject()!
+                  as RenderRepaintBoundary;
           final image = await view.toImage();
           final data = await image.toByteData(format: ui.ImageByteFormat.png);
           image.dispose();
@@ -63,6 +74,7 @@ void main() {
         await tester.tap(key);
         await tester.pumpAndSettle();
       }
+
       await capture('first');
       await tap('explore-$chapter');
       await capture('cover');
@@ -72,13 +84,20 @@ void main() {
       await tester.pumpAndSettle();
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
-      for (final (i, page) in h.deps.catalog.chapters.first.pages.take(4).indexed) {
+      for (final (i, page)
+          in h.deps.catalog.chapters.first.pages.take(4).indexed) {
         final template = await h.deps.catalogRepository.loadTemplate(page);
-        await h.drawings.save(DrawingSnapshot(
-          drawingId: page.id, chapterId: chapter, pageId: page.id,
-          templateRevision: template.revision, saveRevision: 1,
-          document: DrawingDocument.empty, updatedAt: DateTime.utc(2026, 12, 1, i),
-        ));
+        await h.drawings.save(
+          DrawingSnapshot(
+            drawingId: page.id,
+            chapterId: chapter,
+            pageId: page.id,
+            templateRevision: template.revision,
+            saveRevision: 1,
+            document: DrawingDocument.empty,
+            updatedAt: DateTime.utc(2026, 12, 1, i),
+          ),
+        );
       }
       await tester.pumpAndSettle();
       await capture('recent');
