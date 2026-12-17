@@ -55,7 +55,9 @@ class _ExportPickerScreenState extends State<ExportPickerScreen>
 
   Rect? _shareOrigin() {
     final anchor = _shareAnchor.currentContext?.findRenderObject();
-    if (anchor is! RenderBox || !anchor.attached || !anchor.hasSize) return null;
+    if (anchor is! RenderBox || !anchor.attached || !anchor.hasSize) {
+      return null;
+    }
     final rect = anchor.localToGlobal(Offset.zero) & anchor.size;
     final view = Offset.zero & MediaQuery.sizeOf(context);
     final visible = rect.intersect(view);
@@ -81,7 +83,10 @@ class _ExportPickerScreenState extends State<ExportPickerScreen>
         drawing.chapterId,
         drawing.pageId,
         mode,
-        presentation: ExportPresentation(active: active, shareOrigin: _shareOrigin),
+        presentation: ExportPresentation(
+          active: active,
+          shareOrigin: _shareOrigin,
+        ),
       );
       if (mounted && _key(drawing) == _selectedPageKey) _result = result;
     } finally {
@@ -96,7 +101,9 @@ class _ExportPickerScreenState extends State<ExportPickerScreen>
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: TukiLayout.contentWidth),
+            constraints: const BoxConstraints(
+              maxWidth: TukiLayout.contentWidth,
+            ),
             child: Column(
               children: [
                 AdultHeader(title: l.exportDrawing),
@@ -107,35 +114,54 @@ class _ExportPickerScreenState extends State<ExportPickerScreen>
                       withStatus: (context, drawings, retry) {
                         if (retry != null) {
                           return Center(
-                            child: SingleChildScrollView(child: DrawingListError(onRetry: retry)),
+                            child: SingleChildScrollView(
+                              child: DrawingListError(onRetry: retry),
+                            ),
                           );
                         }
                         if (drawings == null) {
-                          return const Center(child: CircularProgressIndicator());
+                          return const Center(
+                            child: CircularProgressIndicator(),
+                          );
                         }
                         if (drawings.isEmpty) {
                           return Center(
                             child: SingleChildScrollView(
-                              child: Text(l.exportEmpty, key: const ValueKey('export-empty'),
-                                textAlign: TextAlign.center, style: tukiText(19)),
+                              child: Text(
+                                l.exportEmpty,
+                                key: const ValueKey('export-empty'),
+                                textAlign: TextAlign.center,
+                                style: tukiText(19),
+                              ),
                             ),
                           );
                         }
-                        final selected = drawings.where((d) => _key(d) == _selectedPageKey).firstOrNull;
+                        final selected = drawings
+                            .where((d) => _key(d) == _selectedPageKey)
+                            .firstOrNull;
                         return LayoutBuilder(
                           builder: (context, box) {
-                            final split = box.maxWidth >= 710 ||
+                            final split =
+                                box.maxWidth >= 710 ||
                                 (box.maxWidth >= 480 && box.maxHeight < 420);
                             final list = _choices(drawings);
-                            final actions = _actions(selected,
-                                preview: split && box.maxHeight >= 430 && box.maxWidth >= 710);
+                            final actions = _actions(
+                              selected,
+                              preview:
+                                  split &&
+                                  box.maxHeight >= 430 &&
+                                  box.maxWidth >= 710,
+                            );
                             if (split) {
                               return Row(
                                 crossAxisAlignment: CrossAxisAlignment.stretch,
                                 children: [
                                   Expanded(flex: 6, child: list),
                                   const SizedBox(width: 12),
-                                  Expanded(flex: 5, child: Center(child: actions)),
+                                  Expanded(
+                                    flex: 5,
+                                    child: Center(child: actions),
+                                  ),
                                 ],
                               );
                             }
@@ -145,7 +171,9 @@ class _ExportPickerScreenState extends State<ExportPickerScreen>
                                 Expanded(child: list),
                                 const SizedBox(height: 8),
                                 ConstrainedBox(
-                                  constraints: BoxConstraints(maxHeight: box.maxHeight * 0.44),
+                                  constraints: BoxConstraints(
+                                    maxHeight: box.maxHeight * 0.44,
+                                  ),
                                   child: actions,
                                 ),
                               ],
@@ -187,15 +215,21 @@ class _ExportPickerScreenState extends State<ExportPickerScreen>
               return _Choice(
                 key: ValueKey('export-${d.pageId}'),
                 drawing: d,
-                title: catalog.chapterById(d.chapterId)!.pageById(d.pageId)!.title.of(lang),
+                title: catalog
+                    .chapterById(d.chapterId)!
+                    .pageById(d.pageId)!
+                    .title
+                    .of(lang),
                 selected: id == _selectedPageKey,
-                onTap: _busy ? null : () {
-                  if (_busy || id == _selectedPageKey) return;
-                  setState(() {
-                    _selectedPageKey = id;
-                    _result = null;
-                  });
-                },
+                onTap: _busy
+                    ? null
+                    : () {
+                        if (_busy || id == _selectedPageKey) return;
+                        setState(() {
+                          _selectedPageKey = id;
+                          _result = null;
+                        });
+                      },
               );
             },
           ),
@@ -206,8 +240,11 @@ class _ExportPickerScreenState extends State<ExportPickerScreen>
 
   Widget _actions(StoredDrawing? selected, {required bool preview}) {
     final l = AppLocalizations.of(context);
-    final page = selected == null ? null : AppScope.of(context).catalog
-        .chapterById(selected.chapterId)?.pageById(selected.pageId);
+    final page = selected == null
+        ? null
+        : AppScope.of(context).catalog
+              .chapterById(selected.chapterId)
+              ?.pageById(selected.pageId);
     final enabled = selected != null && !_busy;
     return Material(
       color: TukiColors.surface,
@@ -224,13 +261,25 @@ class _ExportPickerScreenState extends State<ExportPickerScreen>
               if (page == null)
                 const Padding(
                   padding: EdgeInsets.symmetric(vertical: 36),
-                  child: Icon(Icons.image_outlined, size: 72, color: TukiColors.turquoise),
+                  child: Icon(
+                    Icons.image_outlined,
+                    size: 72,
+                    color: TukiColors.turquoise,
+                  ),
                 )
               else ...[
-                SizedBox(height: 168, child: Center(child: DrawingPreview(page: page, drawing: selected))),
+                SizedBox(
+                  height: 168,
+                  child: Center(
+                    child: DrawingPreview(page: page, drawing: selected),
+                  ),
+                ),
                 const SizedBox(height: 10),
-                Text(page.title.of(contentLanguage(context)), textAlign: TextAlign.center,
-                    style: tukiText(20, weight: 700)),
+                Text(
+                  page.title.of(contentLanguage(context)),
+                  textAlign: TextAlign.center,
+                  style: tukiText(20, weight: 700),
+                ),
               ],
               const SizedBox(height: 16),
             ],
@@ -253,8 +302,13 @@ class _ExportPickerScreenState extends State<ExportPickerScreen>
                     },
                     key: const ValueKey('export-result'),
                     textAlign: TextAlign.center,
-                    style: tukiText(17, weight: 600,
-                        color: _result == ExportResult.failed ? TukiColors.error : TukiColors.turquoise),
+                    style: tukiText(
+                      17,
+                      weight: 600,
+                      color: _result == ExportResult.failed
+                          ? TukiColors.error
+                          : TukiColors.turquoise,
+                    ),
                   ),
                 ),
               ),
@@ -263,24 +317,41 @@ class _ExportPickerScreenState extends State<ExportPickerScreen>
               compact: true,
               icon: Icons.save_alt_rounded,
               label: l.exportSave,
-              onPressed: enabled ? () => _export(selected, ExportMode.save) : null,
+              onPressed: enabled
+                  ? () => _export(selected, ExportMode.save)
+                  : null,
             ),
             const SizedBox(height: 8),
             SizedBox(
               key: _shareAnchor,
               child: OutlinedButton.icon(
                 key: const ValueKey('export-share'),
-                onPressed: enabled ? () => _export(selected, ExportMode.share) : null,
+                onPressed: enabled
+                    ? () => _export(selected, ExportMode.share)
+                    : null,
                 style: OutlinedButton.styleFrom(
                   minimumSize: const Size(64, 52),
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 10,
+                  ),
                   foregroundColor: TukiColors.turquoise,
-                  side: BorderSide(color: enabled ? TukiColors.turquoise : TukiColors.divider, width: 2),
+                  side: BorderSide(
+                    color: enabled ? TukiColors.turquoise : TukiColors.divider,
+                    width: 2,
+                  ),
                   shape: const StadiumBorder(),
                 ),
                 icon: const Icon(Icons.ios_share_rounded),
-                label: Text(l.exportShare, textAlign: TextAlign.center,
-                    style: tukiText(19, weight: 600, color: enabled ? TukiColors.turquoise : TukiColors.ink)),
+                label: Text(
+                  l.exportShare,
+                  textAlign: TextAlign.center,
+                  style: tukiText(
+                    19,
+                    weight: 600,
+                    color: enabled ? TukiColors.turquoise : TukiColors.ink,
+                  ),
+                ),
               ),
             ),
           ],
@@ -309,7 +380,8 @@ class _Choice extends StatelessWidget {
     final page = AppScope.of(context).catalog
         .chapterById(drawing.chapterId)!
         .pageById(drawing.pageId)!;
-    final compact = MediaQuery.sizeOf(context).height < 500 ||
+    final compact =
+        MediaQuery.sizeOf(context).height < 500 ||
         MediaQuery.textScalerOf(context).scale(18) > 24;
     return Semantics(
       button: true,
