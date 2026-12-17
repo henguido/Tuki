@@ -41,10 +41,13 @@ class _HomeShellState extends State<HomeShell> {
         child: SafeArea(
           child: Center(
             child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: TukiLayout.contentWidth),
+              constraints: const BoxConstraints(
+                maxWidth: TukiLayout.contentWidth,
+              ),
               child: LayoutBuilder(
                 builder: (context, space) {
-                  final topTabs = TukiLayout.split(context, space) || space.maxWidth >= 700;
+                  final topTabs =
+                      TukiLayout.split(context, space) || space.maxWidth >= 700;
                   final short = space.maxHeight < 500;
                   final nav = _Destinations(
                     index: _tab,
@@ -60,7 +63,9 @@ class _HomeShellState extends State<HomeShell> {
                         child: Row(
                           children: [
                             Expanded(
-                              child: _Brand(compact: short || space.maxWidth < 360),
+                              child: _Brand(
+                                compact: short || space.maxWidth < 360,
+                              ),
                             ),
                             if (topTabs) ...[
                               Flexible(flex: 2, child: nav),
@@ -82,21 +87,23 @@ class _HomeShellState extends State<HomeShell> {
                       Expanded(
                         key: const ValueKey('home-body'),
                         child: DrawingsBuilder.withStatus(
-                        withStatus: (context, drawings, retry) => IndexedStack(
-                          index: _tab,
-                          children: [
-                            _ChaptersView(
-                              split: TukiLayout.split(context, space),
-                              latest: drawings?.firstOrNull,
-                              retry: retry,
-                            ),
-                            GalleryView(
-                              drawings: drawings,
-                              retry: retry,
-                              onExploreChapters: () => setState(() => _tab = 0),
-                            ),
-                          ],
-                        ),
+                          withStatus: (context, drawings, retry) =>
+                              IndexedStack(
+                                index: _tab,
+                                children: [
+                                  _ChaptersView(
+                                    split: TukiLayout.split(context, space),
+                                    latest: drawings?.firstOrNull,
+                                    retry: retry,
+                                  ),
+                                  GalleryView(
+                                    drawings: drawings,
+                                    retry: retry,
+                                    onExploreChapters: () =>
+                                        setState(() => _tab = 0),
+                                  ),
+                                ],
+                              ),
                         ),
                       ),
                       if (!topTabs)
@@ -137,19 +144,36 @@ class _Brand extends StatelessWidget {
               CircleAvatar(
                 radius: compact ? 20 : 25,
                 backgroundColor: const Color(0xFFFFD467),
-                child: Icon(Icons.palette_rounded, color: TukiColors.ink,
-                    size: compact ? 26 : 32),
+                child: Icon(
+                  Icons.palette_rounded,
+                  color: TukiColors.ink,
+                  size: compact ? 26 : 32,
+                ),
               ),
               const SizedBox(width: 10),
               Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('TUKI', textScaler: TextScaler.noScaling,
-                      style: tukiText(compact ? 29 : 35, weight: 700,
-                          height: 1, color: TukiColors.turquoise)),
-                  Text('Little Adventures', textScaler: TextScaler.noScaling,
-                      style: tukiText(compact ? 13 : 15, weight: 600, height: 1.1)),
+                  Text(
+                    'TUKI',
+                    textScaler: TextScaler.noScaling,
+                    style: tukiText(
+                      compact ? 29 : 35,
+                      weight: 700,
+                      height: 1,
+                      color: TukiColors.turquoise,
+                    ),
+                  ),
+                  Text(
+                    'Little Adventures',
+                    textScaler: TextScaler.noScaling,
+                    style: tukiText(
+                      compact ? 13 : 15,
+                      weight: 600,
+                      height: 1.1,
+                    ),
+                  ),
                 ],
               ),
             ],
@@ -196,7 +220,9 @@ class _Destinations extends StatelessWidget {
                           excludeSemantics: true,
                           onTap: () => onChanged(i),
                           child: Material(
-                            color: index == i ? TukiColors.turquoise : Colors.transparent,
+                            color: index == i
+                                ? TukiColors.turquoise
+                                : Colors.transparent,
                             borderRadius: BorderRadius.circular(26),
                             clipBehavior: Clip.antiAlias,
                             child: InkWell(
@@ -204,20 +230,40 @@ class _Destinations extends StatelessWidget {
                               onTap: () => onChanged(i),
                               child: Container(
                                 alignment: Alignment.center,
-                                constraints: const BoxConstraints(minHeight: 52),
+                                constraints: const BoxConstraints(
+                                  minHeight: 52,
+                                ),
                                 child: Padding(
-                                  padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 5),
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 4,
+                                    vertical: 5,
+                                  ),
                                   child: Wrap(
                                     alignment: WrapAlignment.center,
-                                    crossAxisAlignment: WrapCrossAlignment.center,
+                                    crossAxisAlignment:
+                                        WrapCrossAlignment.center,
                                     spacing: 7,
                                     children: [
                                       if (sideBySide)
-                                        Icon(icons[i], size: 24, color: index == i ?
-                                            Colors.white : TukiColors.turquoise),
-                                      Text(labels[i], textAlign: TextAlign.center,
-                                          style: tukiText(17, weight: 600, height: 1.1,
-                                              color: index == i ? Colors.white : TukiColors.turquoise)),
+                                        Icon(
+                                          icons[i],
+                                          size: 24,
+                                          color: index == i
+                                              ? Colors.white
+                                              : TukiColors.turquoise,
+                                        ),
+                                      Text(
+                                        labels[i],
+                                        textAlign: TextAlign.center,
+                                        style: tukiText(
+                                          17,
+                                          weight: 600,
+                                          height: 1.1,
+                                          color: index == i
+                                              ? Colors.white
+                                              : TukiColors.turquoise,
+                                        ),
+                                      ),
                                     ],
                                   ),
                                 ),
@@ -238,7 +284,11 @@ class _Destinations extends StatelessWidget {
 }
 
 class _ChaptersView extends StatelessWidget {
-  const _ChaptersView({required this.split, required this.latest, required this.retry});
+  const _ChaptersView({
+    required this.split,
+    required this.latest,
+    required this.retry,
+  });
   final StoredDrawing? latest;
   final VoidCallback? retry;
   final bool split;
@@ -250,47 +300,55 @@ class _ChaptersView extends StatelessWidget {
       builder: (context, box) {
         final short = box.maxHeight < 440;
         final pad = short ? TukiLayout.smallGutter : TukiLayout.gutter;
-        final height = (box.maxHeight - pad * 2).clamp(150.0, split ? 1050.0 : 1650.0);
+        final height = (box.maxHeight - pad * 2).clamp(
+          150.0,
+          split ? 1050.0 : 1650.0,
+        );
         final width = box.maxWidth - pad * 2;
         return ListenableBuilder(
-            listenable: deps.entitlements,
-            builder: (context, _) {
-              final latest = this.latest;
-              final resume = latest == null ? null : _ContinueCard(
-                drawing: latest,
-                compact: short,
-              );
-              return SingleChildScrollView(
-                key: const PageStorageKey('chapters-scroll'),
-                padding: EdgeInsets.all(pad),
-                child: ConstrainedBox(
-                  constraints: BoxConstraints(minHeight: (box.maxHeight - pad * 2).clamp(0.0, double.infinity)),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      if (retry != null) DrawingListError(onRetry: retry!),
-                      if (!split && resume != null) ...[
-                        resume,
-                        const SizedBox(height: 12),
-                      ],
-                      for (final (i, chapter) in deps.catalog.chapters.indexed) ...[
-                        if (i > 0) const SizedBox(height: 20),
-                        _ChapterCard(
-                          chapter: chapter,
-                          split: split,
-                          resume: i == 0 && split ? resume : null,
-                          height: height,
-                          width: width,
-                          short: short,
-                          hasRecent: latest != null,
-                        ),
-                      ],
-                    ],
+          listenable: deps.entitlements,
+          builder: (context, _) {
+            final latest = this.latest;
+            final resume = latest == null
+                ? null
+                : _ContinueCard(drawing: latest, compact: short);
+            return SingleChildScrollView(
+              key: const PageStorageKey('chapters-scroll'),
+              padding: EdgeInsets.all(pad),
+              child: ConstrainedBox(
+                constraints: BoxConstraints(
+                  minHeight: (box.maxHeight - pad * 2).clamp(
+                    0.0,
+                    double.infinity,
                   ),
                 ),
-              );
-            },
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    if (retry != null) DrawingListError(onRetry: retry!),
+                    if (!split && resume != null) ...[
+                      resume,
+                      const SizedBox(height: 12),
+                    ],
+                    for (final (i, chapter)
+                        in deps.catalog.chapters.indexed) ...[
+                      if (i > 0) const SizedBox(height: 20),
+                      _ChapterCard(
+                        chapter: chapter,
+                        split: split,
+                        resume: i == 0 && split ? resume : null,
+                        height: height,
+                        width: width,
+                        short: short,
+                        hasRecent: latest != null,
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            );
+          },
         );
       },
     );
@@ -335,16 +393,17 @@ class _ChapterCard extends StatelessWidget {
     final title = chapter.title.of(contentLanguage(context));
     final unlocked = AppScope.of(context).entitlements.isUnlocked(chapter);
     final broad = width >= 650;
-    final titleStyle = tukiText(short ? 24 : (broad ? 36 : 27),
-        color: TukiColors.ink, weight: 700, height: 1.08);
+    final titleStyle = tukiText(
+      short ? 24 : (broad ? 36 : 27),
+      color: TukiColors.ink,
+      weight: 700,
+      height: 1.08,
+    );
     final actions = Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (resume != null) ...[
-          resume!,
-          SizedBox(height: short ? 10 : 24),
-        ],
+        if (resume != null) ...[resume!, SizedBox(height: short ? 10 : 24)],
         Semantics(
           header: true,
           child: Text(title, style: titleStyle, textAlign: TextAlign.center),
@@ -352,8 +411,11 @@ class _ChapterCard extends StatelessWidget {
         if (split && !short && !hasRecent)
           Padding(
             padding: const EdgeInsets.only(top: 14),
-            child: Text(l.homeSubtitle, textAlign: TextAlign.center,
-                style: tukiText(19, height: 1.3)),
+            child: Text(
+              l.homeSubtitle,
+              textAlign: TextAlign.center,
+              style: tukiText(19, height: 1.3),
+            ),
           ),
         SizedBox(height: short ? 8 : 16),
         TukiPrimaryButton(
@@ -363,7 +425,11 @@ class _ChapterCard extends StatelessWidget {
           compact: short,
           onPressed: () => _open(context),
         ),
-        if (split && unlocked && width >= 900 && height >= 520 && chapter.pages.isNotEmpty)
+        if (split &&
+            unlocked &&
+            width >= 900 &&
+            height >= 520 &&
+            chapter.pages.isNotEmpty)
           _QuickPages(chapter: chapter),
       ],
     );
@@ -379,21 +445,34 @@ class _ChapterCard extends StatelessWidget {
             alignment: Alignment.topCenter,
             errorBuilder: (_, _, _) => const ColoredBox(
               color: TukiColors.selectedTint,
-              child: Center(child: Icon(Icons.forest_rounded, size: 54,
-                  color: TukiColors.turquoise)),
+              child: Center(
+                child: Icon(
+                  Icons.forest_rounded,
+                  size: 54,
+                  color: TukiColors.turquoise,
+                ),
+              ),
             ),
           ),
         ),
       ),
     );
-    final maxImageHeight = height - (short ? 122 : 166) - (hasRecent ? (short ? 102 : 130) : 0);
-    final artHeight = maxImageHeight.clamp(140.0, (width * 1.25 + 12).clamp(140.0, double.infinity));
+    final maxImageHeight =
+        height - (short ? 122 : 166) - (hasRecent ? (short ? 102 : 130) : 0);
+    final artHeight = maxImageHeight.clamp(
+      140.0,
+      (width * 1.25 + 12).clamp(140.0, double.infinity),
+    );
     return DecoratedBox(
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(TukiLayout.cardRadius),
         color: TukiColors.surface,
         boxShadow: const [
-          BoxShadow(blurRadius: 22, offset: Offset(0, 6), color: Color(0x16153C33)),
+          BoxShadow(
+            blurRadius: 22,
+            offset: Offset(0, 6),
+            color: Color(0x16153C33),
+          ),
         ],
       ),
       child: Padding(
@@ -440,24 +519,39 @@ class _QuickPages extends StatelessWidget {
     final deps = AppScope.of(context);
     final l = AppLocalizations.of(context);
     final lang = contentLanguage(context);
-    final recommender = PageRecommender(deps.catalog,
-        ageRangeId: deps.preferences.ageRangeId);
-    final pages = recommender.pagesFor(chapter,
-        levelId: recommender.initialFilter(chapter)).take(3);
+    final recommender = PageRecommender(
+      deps.catalog,
+      ageRangeId: deps.preferences.ageRangeId,
+    );
+    final pages = recommender
+        .pagesFor(chapter, levelId: recommender.initialFilter(chapter))
+        .take(3);
     void open(CatalogPage page) {
       if (!deps.entitlements.isUnlocked(chapter)) {
         openAdventures(context);
         return;
       }
-      Navigator.of(context).push(EditorScreen.route(
-          chapterId: chapter.id, pageId: page.id, origin: EditorOrigin.home));
+      Navigator.of(context).push(
+        EditorScreen.route(
+          chapterId: chapter.id,
+          pageId: page.id,
+          origin: EditorOrigin.home,
+        ),
+      );
     }
+
     return Padding(
       padding: const EdgeInsets.only(top: 24),
       child: Column(
         children: [
-          Semantics(header: true, child: Text(l.choosePage,
-              style: tukiText(21, weight: 600), textAlign: TextAlign.center)),
+          Semantics(
+            header: true,
+            child: Text(
+              l.choosePage,
+              style: tukiText(21, weight: 600),
+              textAlign: TextAlign.center,
+            ),
+          ),
           const SizedBox(height: 12),
           Row(
             children: [
@@ -466,16 +560,20 @@ class _QuickPages extends StatelessWidget {
                 Expanded(
                   child: Semantics(
                     button: true,
-                    label: l.pageCardSemantics(page.title.of(lang), page.level.name.of(lang)),
+                    label: l.pageCardSemantics(
+                      page.title.of(lang),
+                      page.level.name.of(lang),
+                    ),
                     onTap: () => open(page),
                     excludeSemantics: true,
                     child: TukiCard(
                       key: ValueKey('quick-${chapter.id}-${page.id}'),
                       padding: const EdgeInsets.all(8),
                       onTap: () => open(page),
-                      child: SizedBox(height: 104, child: Center(
-                        child: DrawingPreview(page: page),
-                      )),
+                      child: SizedBox(
+                        height: 104,
+                        child: Center(child: DrawingPreview(page: page)),
+                      ),
                     ),
                   ),
                 ),
@@ -513,6 +611,7 @@ class _ContinueCard extends StatelessWidget {
         ),
       );
     }
+
     return Semantics(
       button: true,
       label: '${l.continueDrawing}. $title',
@@ -527,21 +626,33 @@ class _ContinueCard extends StatelessWidget {
           children: [
             SizedBox.square(
               dimension: compact ? 54 : 80,
-              child: Center(child: DrawingPreview(page: page, drawing: drawing)),
+              child: Center(
+                child: DrawingPreview(page: page, drawing: drawing),
+              ),
             ),
             const SizedBox(width: 10),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(l.continueDrawing, style: tukiText(compact ? 18 : 20,
-                      weight: 700, height: 1.1, color: TukiColors.turquoise)),
+                  Text(
+                    l.continueDrawing,
+                    style: tukiText(
+                      compact ? 18 : 20,
+                      weight: 700,
+                      height: 1.1,
+                      color: TukiColors.turquoise,
+                    ),
+                  ),
                   const SizedBox(height: 4),
                   Text(title, style: tukiText(16, height: 1.15)),
                 ],
               ),
             ),
-            const Icon(Icons.chevron_right_rounded, color: TukiColors.turquoise),
+            const Icon(
+              Icons.chevron_right_rounded,
+              color: TukiColors.turquoise,
+            ),
           ],
         ),
       ),
