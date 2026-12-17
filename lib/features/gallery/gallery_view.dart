@@ -1,70 +1,61 @@
 import 'package:flutter/material.dart';
 
+import '../../app/adaptive_layout.dart';
 import '../../app/dependencies.dart';
 import '../../app/theme.dart';
 import '../../app/widgets.dart';
 import '../../data/local/drawings_repository.dart';
 import '../../l10n/app_localizations.dart';
 import '../editor/editor_screen.dart';
+import '../store/adventures_screen.dart';
 import 'drawing_preview.dart';
 
 /// Mis dibujos: obras guardadas, ordenadas por última edición.
 class GalleryView extends StatelessWidget {
-  const GalleryView({super.key, required this.onExploreChapters});
+  const GalleryView({super.key, required this.onExploreChapters,
+      required this.drawings, required this.retry});
 
   final VoidCallback onExploreChapters;
+  final List<StoredDrawing>? drawings;
+  final VoidCallback? retry;
 
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
+    final items = drawings;
+    if (retry == null && items == null) {
+      return const Center(child: CircularProgressIndicator());
+    }
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Semantics(
-            header: true,
-            child: Text(l.tabGallery, style: tukiText(30, weight: 700)),
-          ),
-          const SizedBox(height: 10),
-          Expanded(
-            child: DrawingsBuilder(
-              builder: (context, drawings) {
-                if (drawings == null) {
-                  return const Center(child: CircularProgressIndicator());
-                }
-                if (drawings.isEmpty) {
-                  return _Empty(onExploreChapters: onExploreChapters);
-                }
-                return LayoutBuilder(
-                  builder: (context, constraints) {
-                    final columns = (constraints.maxWidth / 380).ceil().clamp(
-                      1,
-                      4,
-                    );
-                    const gap = 14.0;
-                    final width =
-                        (constraints.maxWidth - gap * (columns - 1)) / columns;
-                    return SingleChildScrollView(
-                      padding: const EdgeInsets.only(bottom: 16),
-                      child: Wrap(
-                        spacing: gap,
-                        runSpacing: gap,
-                        children: [
-                          for (final d in drawings)
-                            SizedBox(
-                              width: width,
-                              child: _DrawingCard(drawing: d),
-                            ),
-                        ],
-                      ),
-                    );
-                  },
-                );
-              },
+      padding: const EdgeInsets.symmetric(horizontal: TukiLayout.gutter),
+      child: LayoutBuilder(
+        builder: (context, box) => CustomScrollView(
+          key: const PageStorageKey('gallery-scroll'),
+          slivers: [
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 12),
+                child: Semantics(
+                  header: true,
+                  child: Text(l.tabGallery, style: tukiText(30, weight: 700)),
+                ),
+              ),
             ),
-          ),
-        ],
+            if (retry != null)
+              SliverToBoxAdapter(child: DrawingListError(onRetry: retry!)),
+            if (items != null && items.isNotEmpty)
+              TukiCardRows(
+                count: items.length,
+                columns: TukiLayout.columns(context, box.maxWidth),
+                itemBuilder: (context, index) => _DrawingCard(drawing: items[index]),
+              )
+            else if (retry == null)
+              SliverFillRemaining(
+                hasScrollBody: false,
+                child: _Empty(onExploreChapters: onExploreChapters),
+              ),
+          ],
+        ),
       ),
     );
   }
@@ -79,7 +70,8 @@ class _Empty extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     return Center(
-      child: SingleChildScrollView(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 440),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -124,13 +116,19 @@ class _DrawingCard extends StatelessWidget {
     final page = chapter.pageById(drawing.pageId)!;
     final title = page.title.of(lang);
 
-    void open() => Navigator.of(context).push(
+    void open() {
+      if (!AppScope.of(context).entitlements.isUnlocked(chapter)) {
+        openAdventures(context);
+        return;
+      }
+      Navigator.of(context).push(
       EditorScreen.route(
         chapterId: drawing.chapterId,
         pageId: drawing.pageId,
         origin: EditorOrigin.gallery,
       ),
     );
+    }
 
     return TukiCard(
       key: ValueKey('gallery-${drawing.pageId}'),
