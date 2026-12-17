@@ -239,6 +239,13 @@ class AppLocalizationsEs extends AppLocalizations {
   String get drawings => 'Dibujos';
 
   @override
+  String get protectedActions => 'Acciones protegidas';
+
+  @override
+  String get shareUnconfirmed =>
+      'Se abrió la opción de compartir. No se pudo confirmar el envío.';
+
+  @override
   String get exportDrawing => 'Exportar un dibujo';
 
   @override
