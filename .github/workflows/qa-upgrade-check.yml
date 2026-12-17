@@ -1,0 +1,79 @@
+name: TUKI QA actualización y persistencia
+on:
+  push:
+    branches: ['qa/adultos-adaptable-20261217']
+    paths: ['.github/workflows/qa-upgrade-check.yml']
+permissions:
+  contents: read
+concurrency:
+  group: qa-update-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  update:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: '3.47.4'
+          cache: true
+      - name: Validate stable package, without credentials
+        shell: pwsh
+        run: |
+          ./tool/qa/Build-TukiQa.ps1 -BuildNumber 3 -CheckUnsigned
+          exit 0
+      - name: Sign two isolated fixtures with a disposable emulator key
+        shell: pwsh
+        run: |
+          $env:TUKI_PROBE_PASSWORD = [Convert]::ToHexString([Security.Cryptography.RandomNumberGenerator]::GetBytes(24))
+          Write-Host "::add-mask::$env:TUKI_PROBE_PASSWORD"
+          try {
+            ./tool/qa/Build-TukiQa.ps1 -BuildNumber 1 -ProbePhase seed -Initialize
+            ./tool/qa/Build-TukiQa.ps1 -BuildNumber 2 -ProbePhase verify
+            $failedSafe = $false
+            try {
+              ./tool/qa/Build-TukiQa.ps1 -BuildNumber 1 -ProbePhase seed
+            } catch {
+              if ($_.Exception.Message -notlike '*mayor al anterior*') { throw }
+              $failedSafe = $true
+            }
+            if (!$failedSafe) { throw 'Version guard failed' }
+          } finally {
+            $env:TUKI_PROBE_PASSWORD = $null
+            Remove-Item -LiteralPath (Join-Path $env:RUNNER_TEMP 'tuki-upgrade') -Force -Recurse -ErrorAction SilentlyContinue
+          }
+          exit 0
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Verify upgrade of a coloring and settings on Android 17
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: '37.0'
+          target: aosp_atd
+          arch: x86_64
+          profile: pixel_7
+          ram-size: 4096M
+          disk-size: 4096M
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
+          disable-animations: true
+          script: bash tool/qa/check-upgrade.sh
+      - name: Verify upgrade of a coloring and settings on Android 13
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: '33'
+          target: aosp_atd
+          arch: x86_64
+          avd-name: tuki_tablet_33
+          profile: pixel_c
+          ram-size: 4096M
+          disk-size: 4096M
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
+          disable-animations: true
+          script: bash tool/qa/check-upgrade.sh
