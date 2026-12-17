@@ -60,6 +60,9 @@ void main() {
           await tester.tap(_key('explore-$chapter'));
           await tester.pumpAndSettle();
           expect(tester.takeException(), isNull);
+          if (scale == 1) {
+            expect(_key('cover-color').hitTestable(), findsOneWidget);
+          }
           final art = tester.getRect(_key('cover-art'));
           expect(art.overlaps(tester.getRect(_key('cover-title'))), isFalse);
           expect(art.overlaps(tester.getRect(_key('cover-intro'))), isFalse);
@@ -149,6 +152,17 @@ void main() {
       }
     }
   }
+
+  testWidgets('Acciones visibles con barras de sistema en 320 x 568', (tester) async {
+    tester.view.padding = const FakeViewPadding(top: 24, bottom: 24);
+    final h = await TestHarness.create();
+    await pumpApp(tester, h, size: const Size(320, 568));
+    expect(_key('explore-$chapter').hitTestable(), findsOneWidget);
+    await tester.tap(_key('explore-$chapter'));
+    await tester.pumpAndSettle();
+    expect(_key('cover-color').hitTestable(), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
 
   testWidgets('El dibujo más reciente vuelve al editor desde Inicio', (tester) async {
     final h = await TestHarness.create();
