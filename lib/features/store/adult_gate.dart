@@ -81,18 +81,31 @@ class _AdultGateDialogState extends State<_AdultGateDialog> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Row(children: [
-                const Icon(Icons.lock_outline_rounded, color: TukiColors.turquoise),
-                const SizedBox(width: 10),
-                Expanded(child: Semantics(
-                  namesRoute: true,
-                  header: true,
-                  child: Text(l.adultGateTitle, style: tukiText(22, weight: 700)),
-                )),
-              ]),
+              Row(
+                children: [
+                  const Icon(
+                    Icons.lock_outline_rounded,
+                    color: TukiColors.turquoise,
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Semantics(
+                      namesRoute: true,
+                      header: true,
+                      child: Text(
+                        l.adultGateTitle,
+                        style: tukiText(22, weight: 700),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
               const SizedBox(height: 14),
-              Text(l.adultGateQuestion(c.a, c.b),
-                  key: const ValueKey('adult-gate-question'), style: tukiText(19)),
+              Text(
+                l.adultGateQuestion(c.a, c.b),
+                key: const ValueKey('adult-gate-question'),
+                style: tukiText(19),
+              ),
               const SizedBox(height: 14),
               TextField(
                 key: const ValueKey('adult-gate-input'),
@@ -119,21 +132,28 @@ class _AdultGateDialogState extends State<_AdultGateDialog> {
               const SizedBox(height: 14),
               Wrap(
                 alignment: WrapAlignment.end,
-                spacing: 8, runSpacing: 6,
+                spacing: 8,
+                runSpacing: 6,
                 children: [
                   TextButton(
                     key: const ValueKey('adult-gate-cancel'),
-                    style: TextButton.styleFrom(minimumSize: const Size(48, 50)),
+                    style: TextButton.styleFrom(
+                      minimumSize: const Size(48, 50),
+                    ),
                     onPressed: () => _close(false),
                     child: Text(l.cancel, style: tukiText(17, weight: 600)),
                   ),
                   FilledButton(
                     key: const ValueKey('adult-gate-ok'),
-                    style: FilledButton.styleFrom(minimumSize: const Size(64, 50)),
+                    style: FilledButton.styleFrom(
+                      minimumSize: const Size(64, 50),
+                    ),
                     onPressed: _submit,
-                    child: Text(l.continueLabel,
-                        textAlign: TextAlign.center,
-                        style: tukiText(17, weight: 600, color: Colors.white)),
+                    child: Text(
+                      l.continueLabel,
+                      textAlign: TextAlign.center,
+                      style: tukiText(17, weight: 600, color: Colors.white),
+                    ),
                   ),
                 ],
               ),
