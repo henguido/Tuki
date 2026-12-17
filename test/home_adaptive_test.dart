@@ -153,6 +153,25 @@ void main() {
     }
   }
 
+  testWidgets('Atajos en tablet respetan el nivel elegido y vuelven a Inicio', (tester) async {
+    final h = await TestHarness.create(
+      assets: preloadedAssets(realCatalog: true), prefs: {'ageRange': '6-8'});
+    await pumpApp(tester, h, size: const Size(1280, 800));
+    final pages = h.deps.catalog.chapters.first.pages;
+    final suggested = pages.firstWhere((page) => page.level.id == 'detailed');
+    final easy = pages.firstWhere((page) => page.level.id == 'easy');
+    final shortcut = _key('quick-$chapter-${suggested.id}');
+    expect(_key('quick-$chapter-${easy.id}'), findsNothing);
+    expect(shortcut.hitTestable(), findsOneWidget);
+    await tester.tap(shortcut);
+    await tester.pumpAndSettle();
+    expect(find.byType(EditorScreen), findsOneWidget);
+    await goBack(tester);
+    await tester.pumpAndSettle();
+    expect(shortcut.hitTestable(), findsOneWidget);
+    expect(h.drawings.rows, isEmpty);
+  });
+
   testWidgets('Acciones visibles con barras de sistema en 320 x 568', (tester) async {
     tester.view.padding = const FakeViewPadding(top: 24, bottom: 24);
     final h = await TestHarness.create();
