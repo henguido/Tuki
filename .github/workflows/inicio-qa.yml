@@ -6,7 +6,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: tuki-inicio-dev-${{ github.ref }}
+  group: tuki-inicio-final-${{ github.ref }}
   cancel-in-progress: true
 jobs:
   quality:
@@ -32,8 +32,23 @@ jobs:
       - name: Home and library on phones and tablets
         if: success() || failure()
         run: flutter test test/home_adaptive_test.dart --reporter expanded
-      - name: Regression suite
+      - name: Original accessibility and layout regressions
         if: success() || failure()
+        run: flutter test test/app_flow_test.dart --plain-name 'A10:' --reporter expanded
+  regression:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: '3.47.4'
+          cache: true
+      - run: flutter pub get
+      - name: Regression suite on the exact tree
         run: flutter test --reporter expanded
   review:
     runs-on: ubuntu-24.04
