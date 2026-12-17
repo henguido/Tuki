@@ -45,6 +45,7 @@ void main() {
   const sizes = [
     Size(320, 568), Size(568, 320), Size(390, 844), Size(844, 390),
     Size(430, 932), Size(932, 430), Size(800, 1280), Size(1280, 800),
+    Size(1200, 1920), Size(1920, 1200),
   ];
   for (final size in sizes) {
     for (final scale in [1.0, 2.0]) {
