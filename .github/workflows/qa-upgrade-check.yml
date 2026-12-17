@@ -6,9 +6,31 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: qa-update-${{ github.ref }}
+  group: qa-update-verified-${{ github.ref }}
   cancel-in-progress: true
 jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Check Windows PowerShell 5.1 and fail closed on an invalid invocation
+        shell: powershell
+        run: |
+          $file = (Resolve-Path 'tool/qa/Build-TukiQa.ps1').Path
+          $tokens = $null
+          $errors = $null
+          [void][Management.Automation.Language.Parser]::ParseFile($file, [ref]$tokens, [ref]$errors)
+          if ($errors.Count -gt 0) { throw ($errors -join [Environment]::NewLine) }
+          try {
+            & $file -BuildNumber 3 -Initialize -CheckUnsigned
+            throw 'Invalid arguments accepted'
+          } catch {
+            if ($_.Exception.Message -notlike '*Parametros incompatibles*') { throw }
+          }
+          Write-Host "Windows PowerShell $($PSVersionTable.PSVersion) verified"
   update:
     runs-on: ubuntu-24.04
     timeout-minutes: 40
@@ -29,21 +51,22 @@ jobs:
       - name: Sign two isolated fixtures with a disposable emulator key
         shell: pwsh
         run: |
-          $env:TUKI_PROBE_PASSWORD = [Convert]::ToHexString([Security.Cryptography.RandomNumberGenerator]::GetBytes(24))
-          Write-Host "::add-mask::$env:TUKI_PROBE_PASSWORD"
+          $secret = [Security.SecureString]::new()
+          foreach ($ch in [Convert]::ToHexString([Security.Cryptography.RandomNumberGenerator]::GetBytes(24)).ToCharArray()) { $secret.AppendChar($ch) }
+          $secret.MakeReadOnly()
           try {
-            ./tool/qa/Build-TukiQa.ps1 -BuildNumber 1 -ProbePhase seed -Initialize
-            ./tool/qa/Build-TukiQa.ps1 -BuildNumber 2 -ProbePhase verify
+            ./tool/qa/Build-TukiQa.ps1 -BuildNumber 1 -ProbeSecret $secret -ProbePhase seed -Initialize
+            ./tool/qa/Build-TukiQa.ps1 -BuildNumber 2 -ProbeSecret $secret -ProbePhase verify
             $failedSafe = $false
             try {
-              ./tool/qa/Build-TukiQa.ps1 -BuildNumber 1 -ProbePhase seed
+              ./tool/qa/Build-TukiQa.ps1 -BuildNumber 1 -ProbeSecret $secret -ProbePhase seed
             } catch {
               if ($_.Exception.Message -notlike '*mayor al anterior*') { throw }
               $failedSafe = $true
             }
             if (!$failedSafe) { throw 'Version guard failed' }
           } finally {
-            $env:TUKI_PROBE_PASSWORD = $null
+            $secret.Dispose()
             Remove-Item -LiteralPath (Join-Path $env:RUNNER_TEMP 'tuki-upgrade') -Force -Recurse -ErrorAction SilentlyContinue
           }
           exit 0
