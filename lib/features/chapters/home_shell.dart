@@ -43,7 +43,7 @@ class _HomeShellState extends State<HomeShell> {
               constraints: const BoxConstraints(maxWidth: TukiLayout.contentWidth),
               child: LayoutBuilder(
                 builder: (context, space) {
-                  final topTabs = TukiLayout.split(space) || space.maxWidth >= 700;
+                  final topTabs = TukiLayout.split(context, space) || space.maxWidth >= 700;
                   final short = space.maxHeight < 500;
                   final nav = _Destinations(
                     index: _tab,
@@ -85,7 +85,7 @@ class _HomeShellState extends State<HomeShell> {
                           index: _tab,
                           children: [
                             _ChaptersView(
-                              split: TukiLayout.split(space),
+                              split: TukiLayout.split(context, space),
                               latest: drawings?.firstOrNull,
                               retry: retry,
                             ),
@@ -201,7 +201,8 @@ class _Destinations extends StatelessWidget {
                             child: InkWell(
                               key: ValueKey('tab-$i'),
                               onTap: () => onChanged(i),
-                              child: ConstrainedBox(
+                              child: Container(
+                                alignment: Alignment.center,
                                 constraints: const BoxConstraints(minHeight: 52),
                                 child: Padding(
                                   padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 5),
@@ -248,7 +249,7 @@ class _ChaptersView extends StatelessWidget {
       builder: (context, box) {
         final short = box.maxHeight < 440;
         final pad = short ? TukiLayout.smallGutter : TukiLayout.gutter;
-        final height = (box.maxHeight - pad * 2).clamp(150.0, 1050.0);
+        final height = (box.maxHeight - pad * 2).clamp(150.0, split ? 1050.0 : 1650.0);
         final width = box.maxWidth - pad * 2;
         return ListenableBuilder(
             listenable: deps.entitlements,
@@ -262,7 +263,7 @@ class _ChaptersView extends StatelessWidget {
                 key: const PageStorageKey('chapters-scroll'),
                 padding: EdgeInsets.all(pad),
                 child: ConstrainedBox(
-                  constraints: BoxConstraints(minHeight: height),
+                  constraints: BoxConstraints(minHeight: (box.maxHeight - pad * 2).clamp(0.0, double.infinity)),
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -383,7 +384,7 @@ class _ChapterCard extends StatelessWidget {
       ),
     );
     final maxImageHeight = height - (short ? 122 : 166) - (hasRecent ? (short ? 102 : 130) : 0);
-    final artHeight = maxImageHeight.clamp(140.0, width * 1.25 + 12);
+    final artHeight = maxImageHeight.clamp(140.0, (width * 1.25 + 12).clamp(140.0, double.infinity));
     return DecoratedBox(
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(TukiLayout.cardRadius),
