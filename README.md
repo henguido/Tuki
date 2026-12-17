@@ -5,7 +5,7 @@ Capítulo **El bosque nuboso** con 60 láminas editables (15 temas × cuatro niv
 
 Estado: **desarrollo y QA**. Publicación, compras, cuentas, analítica y servicios en línea pertenecen a otra etapa.
 
-**Seguimiento vigente:** [Plan maestro de TUKI](docs/PLAN_MAESTRO_TUKI.md) y [QA Editor V2](docs/EDITOR_REDESIGN_QA.md). Los resultados históricos de aceptación y las instrucciones antiguas de APK que siguen debajo no sustituyen el estado de la última candidata. No desinstalar una app con dibujos para resolver una actualización de firma.
+**Seguimiento vigente:** [Plan maestro de TUKI](docs/PLAN_MAESTRO_TUKI.md), [Inicio y navegación adaptable](docs/INICIO_ADAPTABLE_QA.md) y [QA Editor V2](docs/EDITOR_REDESIGN_QA.md). Los resultados históricos de aceptación y las instrucciones antiguas de APK que siguen debajo no sustituyen el estado de la última candidata. No desinstalar una app con dibujos para resolver una actualización de firma.
 
 - Niveles, edades, inventario de las 15 láminas, monetización futura y contenido: [docs/NIVELES.md](docs/NIVELES.md)
 - **Las 60 láminas** (conversión, matriz de aprobación, cambios por ilustración y pendientes): [docs/laminas/INFORME.md](docs/laminas/INFORME.md)
@@ -37,9 +37,9 @@ Necesitas un teléfono Android 7 o posterior y el archivo `app-debug.apk` (se ge
 10. Espera a leer **Guardado** (abajo a la izquierda).
 11. **Cierra la app por completo** (recientes → deslizar) y vuelve a abrirla.
 12. En Inicio aparece **Continuar mi dibujo**: tócalo. El dibujo vuelve con rellenos y trazos y se puede seguir editando.
-13. Toca **Siguiente lámina** dos veces (quetzal, sendero). En El sendero el botón dice **Volver a las láminas**. Prueba también la flecha **Volver** y el botón atrás del sistema desde cada lámina.
+13. Toca **Siguiente lámina** y comprueba que cambia de dibujo. Al llegar a la última, el botón dice **Volver a las láminas**. Prueba también la flecha **Volver** y el botón atrás del sistema desde cada lámina.
 14. En Inicio toca el engranaje (**Para adultos**). En **Edad sugerida** cambia el rango y comprueba que «Elige una lámina» lo refleja. Abajo, **Ver aventuras** pide resolver una multiplicación antes de abrir; dentro solo debe verse *El bosque nuboso — Incluido gratis — 60 de 60 láminas disponibles*, sin precios ni botones de compra. Cambia a **English**: la pantalla se traduce al momento. Vuelve a la portada y comprueba que **Listen** usa la narración en inglés. Cierra y abre la app: sigue en inglés.
-15. En *Para adultos* toca **Exportar un dibujo**, elige uno y toca **Guardar PNG**. En el diálogo del sistema toca **Guardar**: aparece «Copia PNG exportada» y el archivo `tuki-<lámina>.png` queda donde elegiste.
+15. En *Para adultos* toca **Exportar un dibujo**, completa el control de adultos y elige uno y toca **Guardar PNG**. En el diálogo del sistema toca **Guardar**: aparece «Copia PNG exportada» y el archivo `tuki-<lámina>.png` queda donde elegiste.
 16. Repite **Guardar PNG** y esta vez pulsa atrás en el diálogo: aparece «Exportación cancelada» y el dibujo sigue en *Mis dibujos*.
 
 ## Entorno usado
@@ -84,7 +84,8 @@ flutter pub get
 dart run build_runner build          # regenera lib/data/local/database.g.dart
 dart format lib test tool integration_test
 flutter analyze
-flutter test                         # 199 pruebas en el host
+flutter test                         # suite completa
+flutter test test/support/home_preview.dart  # capturas de prueba en build/home-review/
 flutter test integration_test -d <id-del-dispositivo>
 flutter build apk --debug            # build/app/outputs/flutter-apk/app-debug.apk
 dart run tool/build_templates.dart   # regenera las plantillas (ver aviso abajo)
@@ -163,5 +164,5 @@ Al cambiar el esquema: sube `schemaVersion`, añade el paso en `onUpgrade`, vuel
 - El bucle del ambiente es MP3: puede oírse un corte mínimo al repetirse.
 - El capítulo tiene 60 láminas (15 temas × 4 niveles) convertidas desde ilustraciones y verificadas con el motor del editor; solo 7 se han abierto en un dispositivo y ninguna tiene aprobación artística (ver `docs/laminas/INFORME.md`).
 - Las curiosidades no tienen narración.
-- El área de adultos se abre directamente desde el engranaje, como en los mockups; el control de adultos protege solo «Aventuras».
-- En pantallas muy estrechas el título de la portada tapa parte de la ilustración.
+- El área de adultos se abre desde el engranaje. Se pide el control de adultos para exportar, abrir el enlace de privacidad o consultar las aventuras.
+- En pantallas con poca altura, desliza la portada para llegar a los controles de audio y desplaza los filtros de dificultad de lado a lado.
