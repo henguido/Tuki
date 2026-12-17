@@ -47,7 +47,17 @@ Guardar en la versión anterior de **la misma variante estable** una obra con re
 
 ## Evidencia y límites
 
-La validación automática de Android está en curso.
+[Ejecución 50166687998](https://github.com/henguido/Tuki/actions/runs/50166687998) en [40522fe8](https://github.com/henguido/Tuki/commit/40522fe847e2ae1506c6860c9f150a3ed90189ed). Pasaron los dos trabajos de CI.
+
+| Comprobación | Resultado |
+| --- | --- |
+| Windows PowerShell 5.1 | Sintaxis y rechazo de parámetros incompatibles correctos. La compilación completa se ejecutó en Linux con PowerShell. |
+| Variante estable con lib/main.dart | Código 3, 71,9 MB según Flutter, API mínima 24 y objetivo 36. ARM64, ARM de 32 bits y x86_64 en un archivo. Se comprobó sin firmar y no se distribuyó. |
+| Ensayo aislado con versiones 1 y 2 | Firmas v2 y v3 correctas, mismo certificado en ambas APK y alineación ZIP de 16 KB verificada. El script rechazó reutilizar un código anterior. |
+| Android 17, API 37, perfil Pixel 7 | Instalación, arranque y actualización sobre la versión anterior correctos. Dibujo y preferencias conservados. |
+| Android 13, API 33, perfil Pixel C | Instalación, arranque y actualización sobre la versión anterior correctos. Dibujo y preferencias conservados. |
+
+En cada emulador se comprobó el código instalado con Android, el primer arranque de la versión 1 y la lectura en la versión 2 tras `adb install -r`. Ambos registraron `TUKI_UPGRADE_OK_seed` y `TUKI_UPGRADE_OK_verify`. Los emuladores usan x86_64. La presencia de las bibliotecas ARM en el paquete no acredita una prueba física en Samsung.
 
 El ensayo utiliza el código de persistencia de la aplicación y un punto de entrada específico para emuladores. La primera versión escribe un relleno y un trazo, una revisión conocida, fecha, idioma, narración y rango de edad. La segunda abre la base y compara los datos sin volver a guardarlos. El flujo comprueba también el primer fotograma y el proceso en ejecución.
 
