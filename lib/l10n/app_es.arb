@@ -86,6 +86,7 @@
   "loadErrorTitle": "No pudimos abrir este dibujo",
   "loadErrorBody": "Tu dibujo guardado no se ha modificado. Puedes volver o intentarlo otra vez.",
   "templateMissingBody": "Esta lámina cambió de versión y no se puede abrir aquí. Tu dibujo sigue guardado.",
+  "drawingsLoadError": "No pudimos cargar tus dibujos.",
   "galleryEmpty": "Aquí aparecerán tus dibujos cuando empieces a colorear.",
   "exploreChapters": "Explorar capítulos",
   "keepColoring": "Seguir coloreando",
