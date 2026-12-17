@@ -1,8 +1,8 @@
 # TUKI — Little Adventures | Plan maestro vivo
 Actualizado: 2026-12-17 (Costa Rica) · Responsable de producto: Ema
-Repositorio: henguido/Tuki · Rama de trabajo: qa/inicio-adaptable-20261217
+Repositorio: henguido/Tuki · Rama de trabajo: qa/adultos-adaptable-20261217
 
-[Seguimiento de Inicio y navegación](INICIO_ADAPTABLE_QA.md) · [Base del editor V2](EDITOR_REDESIGN_QA.md)
+[Ajustes y exportación](ADULTOS_QA.md) · [Firma de pruebas](FIRMA_QA_ANDROID.md) · [Seguimiento de Inicio y navegación](INICIO_ADAPTABLE_QA.md) · [Base del editor V2](EDITOR_REDESIGN_QA.md)
 
 ## 0. Objetivo y reglas
 Crear una experiencia infantil bilingüe ES/EN para explorar, colorear y aprender sobre naturaleza costarricense, dirigida a familias locales e internacionales (incluido EE. UU.). Flutter Android/iOS, primero offline, sin cuentas obligatorias ni recopilación innecesaria. El niño elige y colorea; el adulto gestiona preferencias, exportación, enlaces y futuras compras. No copiar interfaces ni activos ajenos; TUKI tendrá identidad propia.
@@ -21,13 +21,13 @@ Este archivo es la fuente de seguimiento vivo: cada tarea conserva su ID, priori
 |---|---|---|---|---|
 | QA-01 | P0 | Editor V2 responsive | Hecho (automático/emulador) | CI 50134234420 y 16 escenarios; no declarar aprobación humana |
 | QA-02 | P0 | Instalar y probar QA V2 Samsung celular y tablet | Pendiente físico | Checklist sección 3, capturas portrait/landscape e informe por dispositivo |
-| QA-03 | P0 | Firma QA estable, paquete único para futuras actualizaciones | Pendiente | Generar clave bajo control de dueño; custodiar respaldo y secreto fuera de Git; configurar CI, comprobar firma y actualizar vN sobre vN-1 manteniendo datos. La V2 temporal no es actualizable |
+| QA-03 | P0 | Firma QA estable, paquete único para futuras actualizaciones | Compilación preparada. Pendiente clave del propietario y prueba de actualización real | Generar clave bajo control de dueño; custodiar respaldo y secreto fuera de Git; configurar CI, comprobar firma y actualizar vN sobre vN-1 manteniendo datos. La V2 temporal no es actualizable |
 | QA-04 | P0 | Compatibilidad y recuperación de instalación | En curso | API 24+ según configuración QA, ARM64/ARM32/x86_64, zipalign y firma; probar al menos Android 13/17 y Samsung; diagnóstico de fallos sin borrar datos |
 | UX-01 | P1 | Auditoría integral de código y recorrido | Iniciada | Sección 4: auditoría inicial por pantalla; completar capturas y prueba humana, severidad e hipótesis separadas |
 | UX-02 | P1 | Sistema visual infantil | En curso. Medidas compartidas de navegación, listas y tarjetas | Tokens semánticos, componentes reutilizables, texto 200%, contrastes y tamaños táctiles; conservar Fredoka/marca hasta revisión |
 | UX-03 | P1 | Inicio y navegación adaptables | Implementado en QA, pendiente revisión en dispositivos | Retomar dibujo visible primero si existe, explorar accesible, 2 destinos estables; aprovechar ancho tablet sin estirar tarjetas; sin desbordes ni pérdida de estado al girar; ES/EN |
 | UX-04 | P1 | Portada de capítulo y selección de láminas | Implementado en QA, pendiente revisión en dispositivos | Cabecera no tapa ilustración, audio controlable, filtros descubribles, cuadrícula adaptable y virtualizada para 60, estados vacío y error, recordar selección |
-| UX-05 | P1 | Galería y ajustes para adultos | Galería y acciones accesibles implementadas. Revisión de adultos pendiente | Reabrir dibujo, miniaturas fluidas, manejo de obras incompatibles sin pérdida; acciones sensibles con control adulto; textos accesibles |
+| UX-05 | P1 | Galería y ajustes para adultos | Galería, ajustes, control de adultos y exportación en QA. 45 pruebas nuevas y 20 capturas. Pendiente revisión en dispositivos | Reabrir dibujo, miniaturas fluidas, manejo de obras incompatibles sin pérdida; acciones sensibles con control adulto; textos accesibles |
 | ED-01 | P1 | Refinamiento táctil del editor V2 | Pendiente QA-02 | Dedo/lápiz, zoom, pan, gestos no accidentales, paleta accesible en todas orientaciones; volver/guardar confiables |
 | ED-02 | P2 | Herramientas creativas | Propuesto | Prototipar texturas, patrones/degradados opcionales por edad; cada nueva operación compatible con renderer, undo/redo, exportación y datos previos; medir antes de añadir |
 | CT-01 | P1 | Revisar 60 ilustraciones y curiosidades ES/EN | Pendiente | Matriz por ID, nivel, revisión, precisión de hechos, calidad táctil y licencia; preservar revisiones previas |
@@ -84,11 +84,13 @@ Las severidades son juicio de producto basado en código, no métricas de abando
 ## 6. Secuencia de trabajo
 1. QA-02 en paralelo con UX-01/02: Ema prueba V2 en tablet/celular; obtener capturas. No bloquear auditoría de pantallas por falta de dispositivo.
 2. UX-03. Revisar en equipos reales la visibilidad de Explorar y Continuar mi dibujo, los dos destinos y el regreso tras girar.
-3. UX-04/05. Comprobar en equipos reales la portada, los filtros y el desplazamiento. Completar la revisión de ajustes, exportación y control adulto con lector de pantalla.
-4. QA-03: clave permanente separada bajo control de Ema; preparar próximo APK de QA sin exigir desinstalar V2. Probar mantenimiento de datos de versión siguiente a posterior.
+3. UX-04/05. Comprobar en equipos reales la portada, los filtros y el desplazamiento. Revisar el nuevo flujo de ajustes, exportación y control adulto con teclado real, texto al 200 % y lector de pantalla.
+4. QA-03. En el equipo del propietario, preparar y respaldar una sola identidad de QA estable. Generar una candidata universal. Conservar V2 si contiene dibujos. Comprobar la actualización entre dos versiones de la variante estable y registrar si se mantienen los datos.
 5. Generar siguiente candidata al cerrar bloque UX, validar físicamente y registrar resultados. Continuar contenido/arte y no activar funcionalidades comerciales hasta resolver decisiones.
 
 ## 7. Registro de decisiones y bloqueos
+- 17 de diciembre de 2026. UX-05 implementada en la rama derivada de 06bb76a9. [CI de Flutter](https://github.com/henguido/Tuki/actions/runs/50164453039) con análisis limpio, 367 pruebas aprobadas y 2 omitidas por falta de originales de arte en Git. Se revisaron 20 capturas simuladas. Pendiente aceptación en equipos reales.
+- 17 de diciembre de 2026. [QA-03 y TECH-01](https://github.com/henguido/Tuki/actions/runs/50166687998). Comprobación en emuladores en curso. No se distribuyó una nueva APK ni se generó una clave permanente.
 - 2026-12-17. UX-03/04 y parte de UX-05 en rama derivada de 68acef6. Cualquier cambio debe cubrir celular vertical y horizontal, y tablet vertical y horizontal. La aceptación física se registra aparte.
 - Corrección de UX-A04. DrawingsBuilder ya filtraba los identificadores ajenos al catálogo. El fallo de lectura global sí podía aparentar una galería vacía. Se añadió una acción para reintentar la consulta sin descartar la última lista válida.
 - QA-03 permanece abierto. La firma temporal del editor no se puede recuperar desde el APK. Conservar las instalaciones existentes hasta disponer de una vía verificada para las obras del usuario.
